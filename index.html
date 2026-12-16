@@ -88,7 +88,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--khaki);outline-offs
   <p>The island city of Venice and the five workshop islands, in grey, numbered after Saverio Muratori’s plates. Zoom in, click a black pin to open an island’s pages, or a building to read about it.</p>
 </div>
 <div id="hint">Drag to turn · scroll or pinch to zoom · click an island pin</div>
-<div id="credit">Map data © OpenStreetMap contributors (ODbL)</div>
+<div id="credit">Map data © OpenStreetMap contributors (ODbL) · <span id="ver"></span></div>
 <div id="tip"></div>
 <aside id="card" role="dialog" aria-live="polite"><button class="x" aria-label="Close">×</button><div id="cardBody"></div></aside>
 <div id="intro" aria-hidden="true"></div>
@@ -142,6 +142,8 @@ const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
+const VER = '2026-12-16c';   // bump on every update so phones fetch fresh data and pages
+$('ver').textContent = 'v' + VER;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frame = () => new Promise(r => requestAnimationFrame(r));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -325,7 +327,7 @@ function centroid(polys) {
   return [X / (3 * A), Y / (3 * A)];
 }
 
-const ready = fetch('venice.json').then(r => r.json()).then(async data => { D = data; await build(); });
+const ready = fetch('venice.json?v=' + VER).then(r => r.json()).then(async data => { D = data; await build(); });
 runLoader(ready).then(ok => { if (ok) route(); });
 
 async function build() {
@@ -530,8 +532,8 @@ function pageList(k) {
   const s = ISL[k];
   return [{intro:true, w:1200, h:846, html:`<div class="intro">
       <div><h3>The island</h3><p>${esc(s.text)}</p><a class="film" href="${esc(s.film)}" target="_blank" rel="noopener">Watch the film</a></div>
-      <div><h3>Reading Tafuri</h3><p>${esc(s.tafuri)}</p><figure><img src="img/tafuri-${k}.jpg" alt=""><figcaption>${esc(s.fig)} Manfredo Tafuri, Venice and the Renaissance (MIT Press, 1989).</figcaption></figure></div></div>`}]
-    .concat([1, 2, 3, 4].map(n => ({src:`img/${k}-${n}.jpg`, w:1800, h:1269})));
+      <div><h3>Reading Tafuri</h3><p>${esc(s.tafuri)}</p><figure><img src="img/tafuri-${k}.jpg?v=${VER}" alt=""><figcaption>${esc(s.fig)} Manfredo Tafuri, Venice and the Renaissance (MIT Press, 1989).</figcaption></figure></div></div>`}]
+    .concat([1, 2, 3, 4].map(n => ({src:`img/${k}-${n}.jpg?v=${VER}`, w:1800, h:1269})));
 }
 function apply() { sheet.style.transform = `translate(${tx}px,${ty}px) scale(${base * z})`; }
 function fit() {   // fill the viewer, centred
