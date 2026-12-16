@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archipelago City</title>
+<meta name="claude:search" content="An interactive 3D model of the island city of Venice in white, with five workshop islands marked by small black numbered pins. Click a building to read its name and dates, or click an island to open its pages in a book viewer you can drag and zoom, with links to each group's film. A companion to a student workshop booklet about Venice and Tainan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--water:#92B3D5;--khaki:#E0D59A;--ink:#221F1F;--grey:#8a8c8e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16px/1.55 Lexend,"Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.title{position:fixed;left:20px;top:18px;max-width:440px;pointer-events:none}
+.title h1{margin:0;font-weight:200;font-size:clamp(32px,6vw,52px);line-height:1.02}
+.title p{margin:.5em 0 0;font-weight:300;font-size:14px;max-width:36ch}
+.title .sub{font-weight:500;font-size:13px}
+#hint{position:fixed;left:20px;bottom:18px;font-size:13px;font-weight:300;background:rgba(255,255,255,.88);padding:6px 10px}
+#credit{position:fixed;right:12px;bottom:10px;font-size:11px;font-weight:300;color:#2f3b47}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font-weight:300;font-size:15px}
+#tip{position:fixed;pointer-events:none;background:#fff;font-size:12px;padding:3px 8px;display:none;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+#card{position:fixed;right:16px;top:16px;width:min(320px,calc(100% - 32px));background:#fff;padding:16px 18px;display:none;box-shadow:0 2px 18px rgba(0,0,0,.12)}
+#card h2{margin:0 0 4px;font-size:18px;font-weight:500;line-height:1.2;padding-right:30px}
+#card dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
+#card dt{color:var(--grey);font-weight:300}
+#card dd{margin:0}
+.x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink);z-index:2}
+/* intro animation */
+#intro{position:fixed;inset:0;display:none;place-items:center;background:var(--water);z-index:5}
+#intro.on{display:grid}
+#intro svg{width:min(46vmin,360px);height:min(46vmin,360px);overflow:visible}
+#intro path{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1s ease forwards}
+#intro .fillp{fill:#fff;stroke:none;opacity:0;animation:fadein .4s .75s ease forwards}
+#intro .num{font:500 15px Lexend,sans-serif;fill:#fff}
+#intro .badge{opacity:0;animation:fadein .3s .9s ease forwards}
+#intro .cap{font:300 14px Lexend,sans-serif;fill:var(--ink)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadein{to{opacity:1}}
+/* book */
+#book{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(34,31,31,.5);z-index:4}
+#book.on{display:flex}
+.vol{position:relative;width:78vw;height:80vh;background:#fff;display:flex;flex-direction:column;box-shadow:0 10px 60px rgba(0,0,0,.35)}
+.vol .hd{padding:12px 64px 8px 20px;border-bottom:2px solid var(--khaki)}
+.vol .hd h2{margin:0;font-size:clamp(18px,2.4vw,26px);font-weight:500;line-height:1.15}
+.vol .hd p{margin:2px 0 0;font-size:13px;font-weight:300}
+.view{position:relative;flex:1;min-height:0;overflow:hidden;background:#f4f4f4;touch-action:none;cursor:grab}
+.view.drag{cursor:grabbing}
+.sheet{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;background:#fff}
+.sheet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.intro{width:1200px;height:760px;padding:56px 64px;display:grid;grid-template-columns:1fr 1fr;gap:56px;background:#fff}
+.intro h3{margin:0 0 10px;font-size:22px;font-weight:500}
+.intro p{margin:0 0 18px;font-size:20px;line-height:1.6;font-weight:300}
+.intro figure{margin:0}
+.intro figure img{width:auto;height:auto;max-width:100%;max-height:330px;pointer-events:none}
+.intro figcaption{font-size:14px;color:var(--grey);font-weight:300;margin-top:6px}
+.film{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;font-size:18px;pointer-events:auto}
+.film::before{content:"";border-left:12px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px 12px;border-top:1px solid #e6e7e8}
+.nav button{min-width:44px;min-height:44px;border:1.5px solid var(--ink);background:#fff;font:inherit;font-size:18px;cursor:pointer;color:var(--ink)}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav .mid{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:300}
+.nav .mid button{font-size:15px;min-width:40px;min-height:40px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--khaki);outline-offset:2px}
+@media(max-width:700px){.title p{display:none}#hint{right:20px}.vol{width:94vw;height:86vh}}
+@media(prefers-reduced-motion:reduce){#intro path,#intro .fillp,#intro .badge{animation-duration:.01s;animation-delay:0s}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="3D model of the island city of Venice"></canvas>
+<div class="title">
+  <div class="sub">NCKU ARCH in Venice 2026</div>
+  <h1>Archipelago City</h1>
+  <p>The island city of Venice and the five workshop islands, in grey, numbered after Saverio Muratori’s plates. Zoom in, click a black pin to open an island’s pages, or a building to read about it.</p>
+</div>
+<div id="loading">Loading the lagoon…</div>
+<div id="hint">Drag to turn · scroll or pinch to zoom · click an island pin</div>
+<div id="credit">Map data © OpenStreetMap contributors (ODbL)</div>
+<div id="tip"></div>
+<aside id="card" role="dialog" aria-live="polite"><button class="x" aria-label="Close">×</button><div id="cardBody"></div></aside>
+<div id="intro" aria-hidden="true"></div>
+<div id="book" role="dialog" aria-modal="true" aria-label="Island pages">
+  <div class="vol">
+    <button class="x" aria-label="Close" id="bookClose">×</button>
+    <div class="hd"><h2 id="bTitle"></h2><p id="bSub"></p></div>
+    <div class="view" id="view"><div class="sheet" id="sheet"></div></div>
+    <div class="nav">
+      <button id="prev" aria-label="Previous page">‹</button>
+      <div class="mid"><button id="zout" aria-label="Zoom out">−</button><span id="pno"></span><button id="zin" aria-label="Zoom in">+</button></div>
+      <button id="next" aria-label="Next page">›</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+{
+const ISL = {
+  I:  {name:'S. Bartolomeo', members:'LIN Syu-Ning, CHAN Kai-Po', film:'https://drive.google.com/file/d/1yYfmzP_P8sSyNHYUilMZAR9EV7HlE6rn/view?usp=sharing',
+       text:'The island links the Rialto Bridge and the station to Piazza San Marco. Imagining the tide fifty years from now, the pair splits it into four smaller islands and rebuilds the network of boats, bridges and walks.',
+       tafuri:'At the foot of the Rialto Bridge, Campo San Bartolomeo lay on the merchants’ route from San Marco to the Rialto (p. 26). The Fondaco dei Tedeschi was rebuilt here after the fire of 1505 (pp. 19–20). In the 1580s bridge and campo were replanned together, using Antonio da Ponte’s practical design rather than Scamozzi’s (pp. 162–163).',
+       fig:'fig. 121, Campo San Bartolomeo and the Rialto in de’ Barbari’s map, 1500.'},
+  III:{name:'S. Giovanni Crisostomo', members:'CHANG Yu-Peng, ZHANG Cheng-Hao', film:'https://drive.google.com/file/d/1WcqHchXkAWKfrfEURx7Ko7V6OhgxuKCg/view?usp=sharing',
+       text:'The blocks turn between axes and follow the canal. Opening private courtyards and letting canal water into the site, the design leads people to the overlooked Teatro Malibran.',
+       tafuri:'Codussi’s church is one of the few in the West dedicated to this Byzantine saint, which Tafuri links to Venice as a “second Constantinople” (p. 19). Its quincunx plan and shortened pilasters ignore the classical rules (pp. 28–29). In 1531–32 the State widened the salizada in front, putting public interest before private property (p. 111).',
+       fig:'fig. 31, Visentini, plan of San Nicolò di Castello, the type of Codussi’s church.'},
+  V:  {name:'SS. Apostoli', members:'WONG Min-Lin, LIAW You-Chiun', film:'https://drive.google.com/file/d/1-4jqidL3zBHxFFqBn4uV8eioaSWUQEXj/view?usp=sharing',
+       text:'Campo SS. Apostoli ends the Strada Nova from the station to Rialto. The pair filmed the tourist axis, the residents’ lanes to the north and the canal that serves both.',
+       tafuri:'Tafuri mentions Santi Apostoli only for its Corner chapel, an example of Venetian “introversion” in which decoration stays inside (p. 42). The pelican and phoenix in the chapel recur on nearby Palazzo Vendramin at Santa Fosca (pp. 11–12, 316). The Strada Nova through the campo is nineteenth-century and outside the book.',
+       fig:'fig. 1, Palazzo Vendramin at Santa Fosca.'},
+  VII:{name:'S. Canciano / S. Maria Nova', members:'KUO Hsiang-Ling, CHANG Tan-Yuan', film:'https://youtu.be/8HLZK9_IUpc',
+       text:'Two churches remain and one has vanished. Workers and tourists read the island at different rhythms; a floating walkway and a well section answer the water of 2100.',
+       tafuri:'Tafuri pairs Santa Maria dei Miracoli with San Zaccaria as churches that held the community together (p. 72). In 1513 Doge Loredan admitted turning the armoury of his house at San Canciano into a banquet room (p. 7). The parish’s muddy northern edge was ordered only by the Fondamenta Nuove of the 1590s (pp. 186, 190).',
+       fig:'fig. 139, the Fondamenta Nuove zone in de’ Barbari’s map, 1500.'},
+  XI: {name:'Due Pozzi', members:'LEE Shih-An, CHANG Chun-Hao', film:'https://youtu.be/0ivXzumeMRw',
+       text:'Two former islands beside the Arsenale, stitched along a filled channel. The campo, the Arsenale edge and San Martino are read as remnants of water.',
+       tafuri:'Campo Due Pozzi is not in the book, but its neighbour is. Tafuri calls the Arsenal an “other city,” secret from 1539, with housing, work and services but no message for the public (p. 120). Beside it, Sansovino’s San Martino was turned 90° to face the campo and the way to the Arsenal gate (pp. 52–56).',
+       fig:'fig. 105, the Arsenal in Matteo Pagan’s map, 1567.'}
+};
+const ORDER = ['I','III','V','VII','XI'];
+const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'Use', tourism:'Tourism',
+  religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* ---------------- scene ---------------- */
+const canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x92B3D5);
+scene.fog = new THREE.Fog(0x92B3D5, 6000, 14000);
+const camera = new THREE.PerspectiveCamera(38, 1, 2, 20000);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = 1.25; controls.minDistance = 90; controls.maxDistance = 9000;
+controls.zoomSpeed = 1.2;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c9db, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(-900, 1400, 600); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, {left:-3600, right:3600, top:2600, bottom:-2600, near:10, far:8000});
+scene.add(sun);
+
+const toShape = rings => {
+  const sh = new THREE.Shape(rings[0].map(p => new THREE.Vector2(p[0], p[1])));
+  for (const h of rings.slice(1)) sh.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(p[0], p[1]))));
+  return sh;
+};
+const flat = g => { g.rotateX(-Math.PI / 2); return g; };   // shape XY (east,north) -> world X,-Z ; extrusion -> up
+
+let D, bMesh, bIndex = [], pinSprites = [], lmSprites = [];
+const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+addEventListener('resize', resize); resize();
+
+/* sprite textures drawn on canvas; sizeAttenuation:false keeps a constant screen size and the sprite is part of the 3D scene (no drift) */
+function pinTexture(label) {
+  const c = document.createElement('canvas'), s = 4, w = 64 * s, h = 120 * s; c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = '#221F1F'; g.fillRect(w / 2 - 1.5 * s, 46 * s, 3 * s, h - 46 * s);     // stem to the bottom edge (= ground point)
+  g.beginPath(); g.arc(w / 2, 26 * s, 22 * s, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  g.beginPath(); g.arc(w / 2, 26 * s, 20 * s, 0, Math.PI * 2); g.fillStyle = '#221F1F'; g.fill();
+  g.fillStyle = '#fff'; g.font = `500 ${label.length > 2 ? 15 * s : 17 * s}px Lexend, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(label, w / 2, 27 * s);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return {t, ratio: w / h};
+}
+function dotTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  g.beginPath(); g.arc(32, 32, 26, 0, Math.PI * 2); g.fillStyle = '#221F1F'; g.fill();
+  g.beginPath(); g.arc(32, 32, 17, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  return new THREE.CanvasTexture(c);
+}
+
+fetch('venice.json').then(r => r.json()).then(data => { D = data; build(); }).catch(() => {
+  $('loading').textContent = 'The map data could not be loaded.';
+});
+
+function build() {
+  const [x0, y0, x1, y1] = D.bbox;
+  const water = new THREE.Mesh(flat(new THREE.PlaneGeometry(x1 - x0 + 6000, y1 - y0 + 6000)), new THREE.MeshBasicMaterial({color:0x92B3D5}));
+  scene.add(water);
+  const land = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(D.land.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:1.2, bevelEnabled:false})))),
+    new THREE.MeshLambertMaterial({color:0xffffff}));
+  land.receiveShadow = true; scene.add(land);
+  const isG = [];
+  for (const k of ORDER) for (const r of D.islands[k].polys) isG.push(flat(new THREE.ExtrudeGeometry(toShape(r), {depth:1.6, bevelEnabled:false})));
+  const isl = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(isG), new THREE.MeshLambertMaterial({color:0xA7A9AB}));
+  isl.receiveShadow = true; scene.add(isl);
+  const gs = []; let off = 0;
+  for (const b of D.buildings) {
+    const g = flat(new THREE.ExtrudeGeometry(toShape(b.p), {depth:b.h, bevelEnabled:false}));
+    g.translate(0, 1.6, 0);
+    const n = g.attributes.position.count, col = new Float32Array(n * 3);
+    const c = b.i ? [0.62, 0.63, 0.64] : [0.97, 0.97, 0.97];     // island buildings: palette grey (K40); city: white
+    for (let q = 0; q < n; q++) col.set(c, q * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    gs.push(g); bIndex.push(off); off += n;
+  }
+  bMesh = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(gs), new THREE.MeshLambertMaterial({vertexColors:true}));
+  bMesh.castShadow = true; bMesh.receiveShadow = true; scene.add(bMesh);
+  // pins (3D sprites, bottom tip on the ground at the island's campo)
+  for (const k of ORDER) {
+    const {t, ratio} = pinTexture(k);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false, sizeAttenuation:false, transparent:true}));
+    sp.center.set(0.5, 0); sp.renderOrder = 10;
+    const H = 0.075; sp.scale.set(H * ratio, H, 1);
+    const a = D.islands[k].anchor; sp.position.set(a[0], 2, -a[1]);
+    sp.userData = {island:k}; scene.add(sp); pinSprites.push(sp);
+  }
+  const dt = dotTexture();
+  for (const l of D.landmarks) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:dt, depthTest:false, sizeAttenuation:false, transparent:true}));
+    sp.scale.set(0.016, 0.016, 1); sp.renderOrder = 9;
+    sp.position.set(l.xy[0], 2, -l.xy[1]); sp.userData = {lm:l}; scene.add(sp); lmSprites.push(sp);
+  }
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, span = Math.max(x1 - x0, (y1 - y0) * camera.aspect);
+  controls.target.set(mx, 0, -my);
+  camera.position.set(mx, span * 0.95, -my + span * 0.42);
+  controls.update();
+  $('loading').remove();
+  route();
+  (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+}
+
+/* picking: pins and landmarks first, then buildings */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+ray.camera = camera;
+function pick(e, list) { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera); return ray.intersectObjects(list)[0]; }
+let down = null;
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointermove', e => {
+  if (!D) return;
+  const hp = pick(e, pinSprites), hl = !hp && pick(e, lmSprites), tip = $('tip');
+  canvas.style.cursor = hp || hl ? 'pointer' : '';
+  if (hp || hl) {
+    tip.textContent = hp ? `Island ${hp.object.userData.island} · ${ISL[hp.object.userData.island].name}` : hl.object.userData.lm.name;
+    tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 10 + 'px';
+  } else tip.style.display = 'none';
+});
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !bMesh) return;
+  const hp = pick(e, pinSprites);
+  if (hp) { location.hash = 'island-' + hp.object.userData.island.toLowerCase(); return; }
+  const hl = pick(e, lmSprites);
+  if (hl) { const l = hl.object.userData.lm; card(`<h2>${esc(l.name)}</h2><p>${esc(l.note)}</p>`); return; }
+  const hit = pick(e, [bMesh]);
+  if (!hit) { $('card').style.display = 'none'; return; }
+  const v = hit.face.a; let lo = 0, hi = bIndex.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bIndex[m] <= v) lo = m; else hi = m - 1; }
+  const b = D.buildings[lo], t = b.t;
+  const rows = Object.keys(LAB).filter(k => t[k]).map(k => `<dt>${LAB[k]}</dt><dd>${esc(t[k] === 'yes' ? 'building' : t[k])}</dd>`).join('');
+  card(`<h2>${esc(t.name || (t.building && t.building !== 'yes' ? t.building : 'Building'))}</h2>
+    ${b.i ? `<p>On island ${b.i}, ${esc(ISL[b.i].name)}</p>` : ''}
+    <dl>${rows || '<dt>Data</dt><dd>No further details in OpenStreetMap</dd>'}<dt>Height</dt><dd>about ${Math.round(b.h)} m</dd></dl>
+    ${t.wikipedia ? `<p><a href="https://${esc(t.wikipedia.split(':')[0])}.wikipedia.org/wiki/${encodeURIComponent(t.wikipedia.split(':').slice(1).join(':'))}">Wikipedia</a></p>` : ''}`);
+});
+function card(html) { $('cardBody').innerHTML = html; $('card').style.display = 'block'; }
+document.querySelector('#card .x').addEventListener('click', () => $('card').style.display = 'none');
+
+/* ---------------- intro animation: the island outline drawing itself ---------------- */
+function playIntro(k) {
+  return new Promise(done => {
+    const rings = D.islands[k].polys.map(p => p[0]);
+    const pts = rings.flat(); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+    const s = 300 / Math.max(maxx - minx, maxy - miny);
+    const d = rings.map(r => 'M' + r.map(p => `${((p[0] - minx) * s).toFixed(1)},${((maxy - p[1]) * s).toFixed(1)}`).join('L') + 'Z').join('');
+    const w = (maxx - minx) * s, h = (maxy - miny) * s;
+    const el = $('intro');
+    el.innerHTML = `<svg viewBox="${-30} ${-30} ${w + 60} ${h + 90}"><path class="fillp" d="${d}"/><path d="${d}" pathLength="1000" style="--len:1000"/>
+      <g class="badge"><circle cx="${w / 2}" cy="${h / 2}" r="18" fill="#221F1F"/><text class="num" x="${w / 2}" y="${h / 2 + 5}" text-anchor="middle">${k}</text>
+      <text class="cap" x="${w / 2}" y="${h + 40}" text-anchor="middle">Island ${k} · ${esc(ISL[k].name)}</text></g></svg>`;
+    el.classList.add('on');
+    const t = matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 1400;
+    setTimeout(() => { el.classList.remove('on'); done(); }, t);
+  });
+}
+
+/* ---------------- book viewer: one page at a time, drag to pan, wheel / pinch / buttons to zoom ---------------- */
+const view = $('view'), sheet = $('sheet');
+let pages = [], pi = 0, z = 1, tx = 0, ty = 0, base = 1, cur = null;
+function pageList(k) {
+  const s = ISL[k];
+  return [{intro:true, w:1200, h:760, html:`<div class="intro">
+      <div><h3>The island</h3><p>${esc(s.text)}</p><a class="film" href="${esc(s.film)}" target="_blank" rel="noopener">Watch the film</a></div>
+      <div><h3>Reading Tafuri</h3><p>${esc(s.tafuri)}</p><figure><img src="img/tafuri-${k}.jpg" alt=""><figcaption>${esc(s.fig)} Manfredo Tafuri, Venice and the Renaissance (MIT Press, 1989).</figcaption></figure></div></div>`}]
+    .concat([1, 2, 3, 4].map(n => ({src:`img/${k}-${n}.jpg`, w:1800, h:1269})));
+}
+function apply() { sheet.style.transform = `translate(${tx}px,${ty}px) scale(${base * z})`; }
+function fit() {   // fill the viewer, centred
+  const p = pages[pi], vw = view.clientWidth, vh = view.clientHeight;
+  base = Math.min(vw / p.w, vh / p.h); z = 1;
+  tx = (vw - p.w * base) / 2; ty = (vh - p.h * base) / 2; apply();
+}
+function show(i) {
+  pi = Math.max(0, Math.min(pages.length - 1, i)); const p = pages[pi];
+  sheet.style.width = p.w + 'px'; sheet.style.height = p.h + 'px';
+  sheet.innerHTML = p.intro ? p.html : `<img src="${p.src}" alt="${esc($('bTitle').textContent)}, page ${pi}">`;
+  if (!p.intro) { const im = sheet.querySelector('img'); im.onload = () => { p.w = im.naturalWidth; p.h = im.naturalHeight; sheet.style.width = p.w + 'px'; sheet.style.height = p.h + 'px'; fit(); }; }
+  fit();
+  $('pno').textContent = `${pi + 1} / ${pages.length}`; $('prev').disabled = pi === 0; $('next').disabled = pi === pages.length - 1;
+}
+function zoomAt(f, cx, cy) {   // zoom about a point in viewer coordinates
+  const nz = Math.max(1, Math.min(6, z * f)); const k = nz / z;
+  tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; z = nz;
+  if (z === 1) return fit(); apply();
+}
+view.addEventListener('wheel', e => { e.preventDefault(); const r = view.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+const ptrs = new Map(); let last = null, pinch = null, swipe = null;
+view.addEventListener('pointerdown', e => { if (e.target.closest('a')) return; view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; swipe = [e.clientX, e.clientY, z]; view.classList.add('drag'); });
+view.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]), r = view.getBoundingClientRect();
+    if (pinch) zoomAt(dist / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+    pinch = dist; return;
+  }
+  if (z > 1) { tx += e.clientX - last[0]; ty += e.clientY - last[1]; apply(); }
+  last = [e.clientX, e.clientY];
+});
+const end = e => {
+  if (swipe && ptrs.size === 1 && swipe[2] === 1 && z === 1) { const dx = e.clientX - swipe[0]; if (Math.abs(dx) > 60) show(pi + (dx < 0 ? 1 : -1)); }
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) { view.classList.remove('drag'); swipe = null; }
+};
+view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+view.addEventListener('dblclick', e => { const r = view.getBoundingClientRect(); if (z > 1) fit(); else zoomAt(2.5, e.clientX - r.left, e.clientY - r.top); });
+$('zin').addEventListener('click', () => zoomAt(1.5, view.clientWidth / 2, view.clientHeight / 2));
+$('zout').addEventListener('click', () => zoomAt(1 / 1.5, view.clientWidth / 2, view.clientHeight / 2));
+$('prev').addEventListener('click', () => show(pi - 1));
+$('next').addEventListener('click', () => show(pi + 1));
+addEventListener('resize', () => { if ($('book').classList.contains('on')) fit(); });
+
+const book = $('book');
+async function open(k) {
+  if (!D) return;
+  await playIntro(k);
+  $('bTitle').textContent = `Island ${k}_${ISL[k].name}`; $('bSub').textContent = ISL[k].members;
+  pages = pageList(k); book.classList.add('on'); show(0); $('bookClose').focus();
+}
+function close() { book.classList.remove('on'); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+$('bookClose').addEventListener('click', close);
+book.addEventListener('click', e => { if (e.target === book) close(); });
+addEventListener('keydown', e => {
+  if (!book.classList.contains('on')) return;
+  if (e.key === 'ArrowRight') show(pi + 1); else if (e.key === 'ArrowLeft') show(pi - 1); else if (e.key === 'Escape') close();
+  else if (e.key === '+' || e.key === '=') $('zin').click(); else if (e.key === '-') $('zout').click();
+});
+function route() { const m = location.hash.match(/^#island-(i|iii|v|vii|xi)$/); if (m) open(m[1].toUpperCase()); else book.classList.remove('on'); }
+addEventListener('hashchange', route);
+}
+</script>
+</body>
+</html>
