@@ -16,9 +16,8 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 .title h1{margin:0;font-weight:200;font-size:clamp(32px,6vw,52px);line-height:1.02}
 .title p{margin:.5em 0 0;font-weight:300;font-size:14px;max-width:36ch}
 .title .sub{font-weight:500;font-size:13px}
-#hint{position:fixed;left:20px;bottom:18px;font-size:13px;font-weight:300;background:rgba(255,255,255,.88);padding:6px 10px}
+#hint{position:fixed;left:20px;bottom:18px;font-size:13px;font-weight:300;background:rgba(255,255,255,.88);padding:6px 10px;max-width:calc(100% - 40px)}
 #credit{position:fixed;right:12px;bottom:10px;font-size:11px;font-weight:300;color:#2f3b47}
-#loading{position:fixed;inset:0;display:grid;place-items:center;font-weight:300;font-size:15px}
 #tip{position:fixed;pointer-events:none;background:#fff;font-size:12px;padding:3px 8px;display:none;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 #card{position:fixed;right:16px;top:16px;width:min(320px,calc(100% - 32px));background:#fff;padding:16px 18px;display:none;box-shadow:0 2px 18px rgba(0,0,0,.12)}
 #card h2{margin:0 0 4px;font-size:18px;font-weight:500;line-height:1.2;padding-right:30px}
@@ -26,7 +25,22 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 #card dt{color:var(--grey);font-weight:300}
 #card dd{margin:0}
 .x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink);z-index:2}
-/* intro animation */
+/* loading film: three ways of filming, then the city */
+#loader{position:fixed;inset:0;z-index:7;background:var(--water);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:opacity .8s ease}
+#loader.out{opacity:0;pointer-events:none}
+#ldsvg{width:min(88vw,540px);height:auto;max-height:62vh;overflow:visible}
+#ldsvg .s{stroke:var(--ink);stroke-width:.9;stroke-linejoin:round}
+#ldcap{text-align:center;min-height:104px}
+#ldcap .k{font-size:12px;font-weight:500;letter-spacing:.08em}
+#ldcap .who{font-size:clamp(34px,6vw,50px);font-weight:200;line-height:1.1}
+#ldcap .how{font-size:14px;font-weight:300}
+#ldcap.city .who{opacity:0;animation:fadein .8s .5s ease forwards}
+#ldcap.city .k,#ldcap.city .how{opacity:0;animation:fadein .6s 1.1s ease forwards}
+#skip{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 16px;background:rgba(255,255,255,.9);border:0;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+#ldsvg .vd{fill:none;stroke:var(--ink);stroke-width:13;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.7s ease forwards}
+#ldsvg .vf{fill:#fff;opacity:0;animation:fadein .6s 1.3s ease forwards}
+#ldsvg .vi{fill:#A7A9AB;opacity:0;animation:fadein .5s 1.8s ease forwards}
+/* island transition */
 #intro{position:fixed;inset:0;display:none;place-items:center;background:var(--water);z-index:5}
 #intro.on{display:grid}
 #intro svg{width:min(46vmin,360px);height:min(46vmin,360px);overflow:visible}
@@ -73,12 +87,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--khaki);outline-offs
   <h1>Archipelago City</h1>
   <p>The island city of Venice and the five workshop islands, in grey, numbered after Saverio Muratori’s plates. Zoom in, click a black pin to open an island’s pages, or a building to read about it.</p>
 </div>
-<div id="loading">Loading the lagoon…</div>
 <div id="hint">Drag to turn · scroll or pinch to zoom · click an island pin</div>
 <div id="credit">Map data © OpenStreetMap contributors (ODbL)</div>
 <div id="tip"></div>
 <aside id="card" role="dialog" aria-live="polite"><button class="x" aria-label="Close">×</button><div id="cardBody"></div></aside>
 <div id="intro" aria-hidden="true"></div>
+<div id="loader" role="status" aria-live="polite">
+  <svg id="ldsvg" viewBox="-175 -62 350 290" aria-hidden="true"></svg>
+  <div id="ldcap"></div>
+  <button id="skip">Skip ›</button>
+</div>
 <div id="book" role="dialog" aria-modal="true" aria-label="Island pages">
   <div class="vol">
     <button class="x" aria-label="Close" id="bookClose">×</button>
@@ -124,6 +142,112 @@ const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const frame = () => new Promise(r => requestAnimationFrame(r));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const HINT = 'Drag to turn · scroll or pinch to zoom · click an island pin';
+
+/* ---------------- loading film: Ozu, Godard, Cassavetes in axonometric, then the city ---------------- */
+const LS = $('ldsvg'), LC = $('ldcap');
+let skip = false;
+$('skip').addEventListener('click', () => { skip = true; });
+const S = 16.5;
+const iso = (x, y, z = 0) => [((x - y) * 0.866 * S).toFixed(1), ((x + y) * 0.5 * S - z * S).toFixed(1)];
+const P = pts => pts.map(p => iso(...p).join(',')).join(' ');
+const box = ([x, y, w, d, h]) =>
+  `<polygon class="s" points="${P([[x + w, y, 0], [x + w, y + d, 0], [x + w, y + d, h], [x + w, y, h]])}" fill="#e4e6e8"/>` +
+  `<polygon class="s" points="${P([[x, y + d, 0], [x + w, y + d, 0], [x + w, y + d, h], [x, y + d, h]])}" fill="#f4f5f6"/>` +
+  `<polygon class="s" points="${P([[x, y, h], [x + w, y, h], [x + w, y + d, h], [x, y + d, h]])}" fill="#fff"/>`;
+const slab = () => {
+  let s = `<polygon points="${P([[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]])}" fill="#fff" fill-opacity=".55" stroke="#221F1F" stroke-width=".9"/>`;
+  for (let i = 1; i < 10; i++) s += `<polyline points="${P([[i, 0, 0], [i, 10, 0]])}" stroke="#221F1F" stroke-opacity=".12" stroke-width=".6" fill="none"/><polyline points="${P([[0, i, 0], [10, i, 0]])}" stroke="#221F1F" stroke-opacity=".12" stroke-width=".6" fill="none"/>`;
+  return s;
+};
+const figure = (x, y) => { const [a, b] = iso(x, y, 0), [c, d] = iso(x, y, 1.05); return {k: x + y, s: `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#221F1F" stroke-width="2.4" stroke-linecap="round"/><circle cx="${c}" cy="${+d - 3}" r="3.4" fill="#221F1F"/>`}; };
+const cone = (x, y, z, a, len = 5.6, f = 0.42) =>
+  `<polygon points="${P([[x, y, z], [x + Math.cos(a - f) * len, y + Math.sin(a - f) * len, z], [x + Math.cos(a + f) * len, y + Math.sin(a + f) * len, z]])}" fill="#E0D59A" fill-opacity=".72" stroke="#221F1F" stroke-width=".7"/>`;
+const cam = (x, y, z) => { const [a, b] = iso(x, y, 0), [c, d] = iso(x, y, z); return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#221F1F" stroke-width=".8" stroke-dasharray="2 2"/><rect x="${+c - 5}" y="${+d - 4}" width="10" height="8" fill="#221F1F" stroke="#fff" stroke-width="1"/>`; };
+const scene3 = (boxes, figs) => boxes.map(b => ({k: b[0] + b[2] / 2 + b[1] + b[3] / 2, s: box(b)})).concat(figs).sort((p, q) => p.k - q.k).map(o => o.s).join('');
+const bar = (t, cuts) => {   // the take: cuts show as gaps
+  const W = 220, x0 = -110, y = 205; let s = `<rect x="${x0}" y="${y}" width="${W}" height="5" fill="#fff" fill-opacity=".5"/>`;
+  const segs = cuts + 1;
+  for (let i = 0; i < segs; i++) {
+    const a = i / segs, b = (i + 1) / segs, e = Math.min(b, t);
+    if (e > a) s += `<rect x="${(x0 + a * W + (i ? 2 : 0)).toFixed(1)}" y="${y}" width="${Math.max(0, (e - a) * W - (i ? 2 : 0)).toFixed(1)}" height="5" fill="#221F1F"/>`;
+  }
+  return s + `<text x="${x0}" y="${y + 18}" font-family="Lexend" font-size="9" font-weight="300" fill="#221F1F">${cuts ? cuts + ' cuts' : 'one take'}</text>`;
+};
+const SHOTS = [
+  {who:'OZU', how:'Fixed low camera · orthogonal cuts', dur:3400, draw(t) {
+    const cols = [0, 1, 2, 3, 4, 5].map(i => [1.2 + i * 1.45, 3.1, .35, .35, 1.9]);
+    const B = [[0.6, 0.6, 8.8, 1, 2.1], ...cols];
+    const fx = 0.8 + 8.4 * t, fy = 4.7, shot = Math.floor(t * 4) % 2;
+    const c = shot ? [0.25, 4.7, .3, 0] : [4.6, 9.7, .3, -Math.PI / 2];
+    const cut = (t * 4) % 1 < .14 && t > .1;
+    return slab() + cone(...c) + scene3(B, [figure(fx, fy)]) + cam(c[0], c[1], c[2]) + bar(t, 3) +
+      (cut ? `<text x="120" y="-30" font-family="Lexend" font-size="13" font-weight="500" fill="#221F1F">CUT</text>` : '');
+  }},
+  {who:'GODARD', how:'Panning in one long take, between spaces', dur:3400, draw(t) {
+    const B = [[0.5, 0.5, 4.6, .4, 2], [0.5, 0.9, .4, 4.2, 2], [5.6, 9.1, 3.9, .4, 2], [9.1, 5.4, .4, 3.7, 2], [5.4, 0.5, 4, 3.2, 2.4]];
+    const q = t < .5 ? t * 2 : (t - .5) * 2, A = [1.8, 2.2], M = [4.6, 4.9], Z = [7.8, 7.6];
+    const [fx, fy] = t < .5 ? [A[0] + (M[0] - A[0]) * q, A[1] + (M[1] - A[1]) * q] : [M[0] + (Z[0] - M[0]) * q, M[1] + (Z[1] - M[1]) * q];
+    const cx = 2.2, cy = 8.4, cz = 1.1, a = Math.atan2(fy - cy, fx - cx), a0 = Math.atan2(A[1] - cy, A[0] - cx);
+    let arc = []; for (let i = 0; i <= 24; i++) { const u = a0 + (a - a0) * i / 24; arc.push([cx + Math.cos(u) * 1.5, cy + Math.sin(u) * 1.5, cz]); }
+    return slab() + cone(cx, cy, cz, a) + scene3(B, [figure(fx, fy)]) +
+      `<polyline points="${P(arc)}" fill="none" stroke="#221F1F" stroke-width="1" stroke-dasharray="3 2"/>` + cam(cx, cy, cz) + bar(t, 0);
+  }},
+  {who:'CASSAVETES', how:'Handheld, following into the unexpected', dur:3600, draw(t) {
+    const B = [[0.4, 0.4, 2.6, 2.6, 1.3], [4.1, 0.4, 2, 2.6, 1.1], [7.2, 0.4, 2.4, 2.2, 1.2], [0.4, 4.2, 2.4, 2.6, 1.1], [4.1, 4.4, 2.1, 2.1, 1.4], [7.6, 4.4, 2, 2, 1], [0.4, 8, 2.6, 1.6, 0.9], [4.4, 8.1, 1.9, 1.5, 0.8]];
+    const path = [[3.55, 9.8], [3.55, 7.3], [6.75, 7.3], [6.75, 3.5], [9.8, 3.5]];
+    const segs = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1])), L = segs.reduce((a, b) => a + b);
+    const at = s => { s = Math.max(0, Math.min(L, s)); for (let i = 0; i < segs.length; i++) { if (s <= segs[i]) { const u = s / segs[i]; return [path[i][0] + (path[i + 1][0] - path[i][0]) * u, path[i][1] + (path[i + 1][1] - path[i][1]) * u]; } s -= segs[i]; } return path[path.length - 1]; };
+    const camAt = tt => { const s = 0.4 + (L - 0.9) * tt, [x, y] = at(s - 1.5); return [x + Math.sin(tt * 47) * .13 + Math.sin(tt * 83) * .07, y + Math.cos(tt * 59) * .13, 1.2 + Math.sin(tt * 71) * .1]; };
+    const s = 0.4 + (L - 0.9) * t, [fx, fy] = at(s), [cx, cy, cz] = camAt(t);
+    const trail = []; for (let tt = 0; tt <= t; tt += .015) trail.push(camAt(tt));
+    const a = Math.atan2(fy - cy, fx - cx) + Math.sin(t * 61) * .12;
+    return slab() + (trail.length > 1 ? `<polyline points="${P(trail)}" fill="none" stroke="#221F1F" stroke-width=".9" stroke-dasharray="1.5 2.5"/>` : '') +
+      cone(cx, cy, cz, a, 3.6) + scene3(B, [figure(fx, fy)]) + cam(cx, cy, cz) + bar(t, 0);
+  }}
+];
+function playShot(sh, i) {
+  LC.className = ''; LC.innerHTML = `<div class="k">CINEMETRICS · ${i + 1} / 3</div><div class="who">${sh.who}</div><div class="how">${sh.how}</div>`;
+  LS.setAttribute('viewBox', '-175 -62 350 290');
+  return new Promise(res => {
+    const t0 = performance.now();
+    (function f(now) {
+      if (skip) return res();
+      const t = Math.min(1, (now - t0) / sh.dur);
+      LS.innerHTML = sh.draw(t);
+      t < 1 ? requestAnimationFrame(f) : res();
+    })(t0);
+  });
+}
+function cityOutline() {   // the whole city drawing itself, like the island transition
+  const [x0, y0, x1, y1] = D.bbox, pad = 80;
+  const ring = r => { const out = []; let lx = 1e9, ly = 1e9; for (const p of r) if (Math.hypot(p[0] - lx, p[1] - ly) > 14) { out.push(p); lx = p[0]; ly = p[1]; } return out; };
+  const area = r => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+  const d = r => 'M' + ring(r).map(p => `${p[0].toFixed(0)},${(-p[1]).toFixed(0)}`).join('L') + 'Z';
+  const land = D.land.map(r => r[0]).filter(r => area(r) > 4000);
+  let s = land.map(r => `<path class="vf" d="${d(r)}"/>`).join('');
+  for (const k of ORDER) s += D.islands[k].polys.map(r => `<path class="vi" d="${d(r[0])}"/>`).join('');
+  s += land.map(r => `<path class="vd" pathLength="1000" d="${d(r)}"/>`).join('');
+  LS.setAttribute('viewBox', `${x0 - pad} ${-y1 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`);
+  LS.innerHTML = s;
+  LC.className = 'city'; LC.innerHTML = `<div class="k">NCKU ARCH IN VENICE 2026</div><div class="who">Archipelago City</div><div class="how">Venice and five workshop islands</div>`;
+}
+async function runLoader(ready) {
+  if (!RM) for (let i = 0; i < SHOTS.length && !skip; i++) await playShot(SHOTS[i], i);
+  let ok = true;
+  await ready.catch(() => { ok = false; });
+  if (!ok) { LS.innerHTML = ''; LC.className = ''; LC.innerHTML = '<div class="how">The map data could not be loaded.</div>'; $('skip').remove(); return false; }
+  $('skip').remove();
+  cityOutline();
+  await sleep(RM ? 300 : 2600);
+  descend();
+  $('loader').classList.add('out');
+  setTimeout(() => $('loader').remove(), 900);
+  return true;
+}
 
 /* ---------------- scene ---------------- */
 const canvas = $('scene');
@@ -152,7 +276,10 @@ const toShape = rings => {
 };
 const flat = g => { g.rotateX(-Math.PI / 2); return g; };   // shape XY (east,north) -> world X,-Z ; extrusion -> up
 
-let D, bMesh, bIndex = [], pinSprites = [], lmSprites = [];
+let D, cityMesh, landMat, cityMat, pinSprites = [], lmSprites = [], bMeshes = [], grounds = [];
+const IS = {};          // per island: group, materials, halo, pin, badge, centre
+const LIFT = 14;
+const GREY = new THREE.Color(0xA7A9AB), BGREY = new THREE.Color(0x9ea1a3), WHITE = new THREE.Color(0xffffff);
 const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
 addEventListener('resize', resize); resize();
 
@@ -167,50 +294,95 @@ function pinTexture(label) {
   g.fillText(label, w / 2, 27 * s);
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return {t, ratio: w / h};
 }
+function badgeTexture(label) {      // circle + numeral only, bottom edge = ground point
+  const c = document.createElement('canvas'), s = 4, w = 64 * s; c.width = c.height = w;
+  const g = c.getContext('2d');
+  g.beginPath(); g.arc(w / 2, w / 2, 30 * s, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  g.beginPath(); g.arc(w / 2, w / 2, 27 * s, 0, Math.PI * 2); g.fillStyle = '#221F1F'; g.fill();
+  g.fillStyle = '#fff'; g.font = `500 ${label.length > 2 ? 21 * s : 24 * s}px Lexend, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(label, w / 2, w / 2 + 1.5 * s);
+  return new THREE.CanvasTexture(c);
+}
 function dotTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
   g.beginPath(); g.arc(32, 32, 26, 0, Math.PI * 2); g.fillStyle = '#221F1F'; g.fill();
   g.beginPath(); g.arc(32, 32, 17, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
   return new THREE.CanvasTexture(c);
 }
+function haloTexture(polys, cx, cy, side) {   // soft white glow of the island footprint
+  const c = document.createElement('canvas'), N = 256; c.width = c.height = N; const g = c.getContext('2d');
+  g.shadowColor = '#fff'; g.shadowBlur = 22; g.shadowOffsetX = 2000; g.fillStyle = '#fff';
+  for (let pass = 0; pass < 2; pass++) for (const r of polys) {
+    g.beginPath();
+    r[0].forEach((p, i) => { const X = (p[0] - cx) / side * N + N / 2 - 2000, Y = N / 2 - (p[1] - cy) / side * N; i ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+    g.fill();
+  }
+  return new THREE.CanvasTexture(c);
+}
+function centroid(polys) {
+  let A = 0, X = 0, Y = 0;
+  for (const r of polys) { const p = r[0]; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], f = a[0] * b[1] - b[0] * a[1]; A += f; X += (a[0] + b[0]) * f; Y += (a[1] + b[1]) * f; } }
+  return [X / (3 * A), Y / (3 * A)];
+}
 
-fetch('venice.json').then(r => r.json()).then(data => { D = data; build(); }).catch(() => {
-  $('loading').textContent = 'The map data could not be loaded.';
-});
+const ready = fetch('venice.json').then(r => r.json()).then(async data => { D = data; await build(); });
+runLoader(ready).then(ok => { if (ok) route(); });
 
-function build() {
+async function build() {
   const [x0, y0, x1, y1] = D.bbox;
   const water = new THREE.Mesh(flat(new THREE.PlaneGeometry(x1 - x0 + 6000, y1 - y0 + 6000)), new THREE.MeshBasicMaterial({color:0x92B3D5}));
   scene.add(water);
-  const land = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(D.land.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:1.2, bevelEnabled:false})))),
-    new THREE.MeshLambertMaterial({color:0xffffff}));
+  landMat = new THREE.MeshLambertMaterial({color:0xffffff});
+  const land = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(D.land.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:1.2, bevelEnabled:false})))), landMat);
   land.receiveShadow = true; scene.add(land);
-  const isG = [];
-  for (const k of ORDER) for (const r of D.islands[k].polys) isG.push(flat(new THREE.ExtrudeGeometry(toShape(r), {depth:1.6, bevelEnabled:false})));
-  const isl = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(isG), new THREE.MeshLambertMaterial({color:0xA7A9AB}));
-  isl.receiveShadow = true; scene.add(isl);
-  const gs = []; let off = 0;
-  for (const b of D.buildings) {
+  await frame();
+  // buildings: the city in one mesh, each island in its own (so it can lift)
+  const city = {g:[], offs:[], ids:[], off:0}, isB = {};
+  for (const k of ORDER) isB[k] = {g:[], offs:[], ids:[], off:0};
+  for (let n = 0; n < D.buildings.length; n++) {
+    const b = D.buildings[n], T = b.i && isB[b.i] ? isB[b.i] : city;
     const g = flat(new THREE.ExtrudeGeometry(toShape(b.p), {depth:b.h, bevelEnabled:false}));
     g.translate(0, 1.6, 0);
-    const n = g.attributes.position.count, col = new Float32Array(n * 3);
-    const c = b.i ? [0.62, 0.63, 0.64] : [0.97, 0.97, 0.97];     // island buildings: palette grey (K40); city: white
-    for (let q = 0; q < n; q++) col.set(c, q * 3);
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    gs.push(g); bIndex.push(off); off += n;
+    T.g.push(g); T.offs.push(T.off); T.ids.push(n); T.off += g.attributes.position.count;
+    if (n % 700 === 699) await frame();
   }
-  bMesh = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(gs), new THREE.MeshLambertMaterial({vertexColors:true}));
-  bMesh.castShadow = true; bMesh.receiveShadow = true; scene.add(bMesh);
-  // pins (3D sprites, bottom tip on the ground at the island's campo)
-  for (const k of ORDER) {
-    const {t, ratio} = pinTexture(k);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false, sizeAttenuation:false, transparent:true}));
-    sp.center.set(0.5, 0); sp.renderOrder = 10;
-    const H = 0.075; sp.scale.set(H * ratio, H, 1);
-    const a = D.islands[k].anchor; sp.position.set(a[0], 2, -a[1]);
-    sp.userData = {island:k}; scene.add(sp); pinSprites.push(sp);
-  }
+  cityMat = new THREE.MeshLambertMaterial({color:0xf7f7f7});
+  cityMesh = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(city.g), cityMat);
+  cityMesh.castShadow = cityMesh.receiveShadow = true; cityMesh.userData = {offs:city.offs, ids:city.ids};
+  scene.add(cityMesh); bMeshes.push(cityMesh);
+  await frame();
   const dt = dotTexture();
+  for (const k of ORDER) {
+    const isl = D.islands[k], group = new THREE.Group();
+    const gm = new THREE.MeshLambertMaterial({color:GREY.clone()});
+    const slabG = THREE.BufferGeometryUtils.mergeBufferGeometries(isl.polys.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:8, bevelEnabled:false}))));
+    slabG.translate(0, -6.4, 0);                       // top at 1.6; the thickness shows only when the island lifts
+    const ground = new THREE.Mesh(slabG, gm); ground.castShadow = ground.receiveShadow = true; ground.userData = {island:k, ground:true};
+    group.add(ground); grounds.push(ground);
+    const bm = new THREE.MeshLambertMaterial({color:BGREY.clone()});
+    let bMesh = null;
+    if (isB[k].g.length) {
+      bMesh = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(isB[k].g), bm);
+      bMesh.castShadow = bMesh.receiveShadow = true; bMesh.userData = {island:k, offs:isB[k].offs, ids:isB[k].ids};
+      group.add(bMesh); bMeshes.push(bMesh);
+    }
+    scene.add(group);
+    const c = centroid(isl.polys), pts = isl.polys.flatMap(r => r[0]);
+    const R = Math.max(...pts.map(p => Math.hypot(p[0] - c[0], p[1] - c[1])));
+    const side = R * 2 + 160;
+    const halo = new THREE.Mesh(flat(new THREE.PlaneGeometry(side, side)),
+      new THREE.MeshBasicMaterial({map:haloTexture(isl.polys, c[0], c[1], side), transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+    halo.position.set(c[0], 1.35, -c[1]); halo.renderOrder = 2; scene.add(halo);
+    const {t, ratio} = pinTexture(k);
+    const pin = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false, sizeAttenuation:false, transparent:true}));
+    pin.center.set(0.5, 0); pin.renderOrder = 10; pin.scale.set(0.075 * ratio, 0.075, 1);
+    const a = isl.anchor; pin.position.set(a[0], 2, -a[1]); pin.userData = {island:k};
+    scene.add(pin); pinSprites.push(pin);
+    const badge = new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTexture(k), depthTest:false, sizeAttenuation:false, transparent:true}));
+    badge.center.set(0.5, 0); badge.renderOrder = 11; badge.scale.set(0.06, 0.06, 1); badge.visible = false; badge.userData = {badge:k};
+    scene.add(badge);
+    IS[k] = {group, gm, bm, halo, pin, badge, c, R};
+  }
   for (const l of D.landmarks) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:dt, depthTest:false, sizeAttenuation:false, transparent:true}));
     sp.scale.set(0.016, 0.016, 1); sp.renderOrder = 9;
@@ -220,37 +392,110 @@ function build() {
   controls.target.set(mx, 0, -my);
   camera.position.set(mx, span * 0.95, -my + span * 0.42);
   controls.update();
-  $('loading').remove();
-  route();
-  (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+  requestAnimationFrame(loop);
+}
+function descend() {      // after the loading film: settle from a little higher
+  if (RM) return;
+  const to = camera.position.clone(), from = controls.target.clone().add(to.clone().sub(controls.target).multiplyScalar(1.35));
+  camera.position.copy(from);
+  tween(1800, p => camera.position.lerpVectors(from, to, p));
 }
 
-/* picking: pins and landmarks first, then buildings */
+/* ---------------- tweens and the render loop ---------------- */
+const tweens = [];
+const easeIO = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+const easeBack = p => { const c = 1.4; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const easeBounce = p => { const n = 7.5625, d = 2.75; if (p < 1 / d) return n * p * p; if (p < 2 / d) return n * (p -= 1.5 / d) * p + .75; if (p < 2.5 / d) return n * (p -= 2.25 / d) * p + .9375; return n * (p -= 2.625 / d) * p + .984375; };
+function tween(dur, fn, ease = easeIO) {
+  if (RM) dur = 1;
+  return new Promise(res => tweens.push({t0:performance.now(), dur, fn, ease, res}));
+}
+const FOC = {k:null, settled:0};
+function loop(now) {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const w = tweens[i], p = Math.min(1, (now - w.t0) / w.dur);
+    w.fn(w.ease(p)); if (p >= 1) { tweens.splice(i, 1); w.res(); }
+  }
+  if (FOC.k && FOC.settled) {       // hop, hop, pause: an invitation to click
+    const I = IS[FOC.k], ph = ((now - FOC.settled) % 1400) / 1000, hop = camera.position.distanceTo(I.badge.position) * 0.045;
+    const u = ph < .44 ? ph / .44 : 0, v = ph >= .5 && ph < .8 ? (ph - .5) / .3 : 0;
+    I.badge.position.y = LIFT + 2 + hop * 4 * u * (1 - u) + hop * .45 * 4 * v * (1 - v);
+    I.halo.material.opacity = .5 + .15 * Math.sin(now / 420);
+  }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+}
+
+/* ---------------- focus an island: fly in, lift, glow, the pin comes down to a bouncing badge ---------------- */
+let dimLvl = 0;
+const setDim = p => { dimLvl = p; landMat.color.setScalar(1 - .36 * p); cityMat.color.setScalar(.97 - .33 * p); };
+const tint = (I, p) => { I.gm.color.copy(GREY).lerp(WHITE, p); I.bm.color.copy(BGREY).lerp(WHITE, p); I.gm.emissive.setScalar(.06 * p); I.bm.emissive.setScalar(.1 * p); };
+async function focus(k) {
+  if (!D || FOC.k === k) return;
+  if (FOC.k) unfocus(true);
+  FOC.k = k; FOC.settled = 0;
+  const I = IS[k], hint = $('hint');
+  hint.textContent = `Island ${k} · ${ISL[k].name} — click the circle to open its pages`;
+  I.pin.visible = false;
+  const tgt = new THREE.Vector3(I.c[0], LIFT, -I.c[1]);
+  const fromT = controls.target.clone(), fromP = camera.position.clone();
+  const az = Math.atan2(fromP.x - fromT.x, fromP.z - fromT.z), pol = 0.88, dist = Math.max(720, I.R * 5.5);
+  const toP = new THREE.Vector3(tgt.x + Math.sin(az) * Math.sin(pol) * dist, tgt.y + Math.cos(pol) * dist, tgt.z + Math.cos(az) * Math.sin(pol) * dist);
+  controls.enabled = false;
+  const d0 = dimLvl, y0 = I.group.position.y;
+  tween(1100, p => { I.group.position.y = y0 + (LIFT - y0) * p; tint(I, Math.min(1, p)); I.halo.material.opacity = .6 * Math.min(1, p); setDim(d0 + (1 - d0) * Math.min(1, p)); }, easeBack);
+  await tween(1300, p => { controls.target.lerpVectors(fromT, tgt, p); camera.position.lerpVectors(fromP, toP, p); });
+  controls.enabled = true;
+  if (FOC.k !== k) return;
+  const drop = camera.position.distanceTo(tgt) * 0.5;
+  I.badge.position.set(I.c[0], LIFT + 2 + drop, -I.c[1]); I.badge.visible = true;
+  await tween(800, p => { I.badge.position.y = LIFT + 2 + drop * (1 - p); }, easeBounce);
+  if (FOC.k === k) FOC.settled = performance.now();
+}
+function unfocus(switching) {
+  const k = FOC.k; if (!k) return;
+  FOC.k = null; FOC.settled = 0;
+  const I = IS[k], y0 = I.group.position.y, h0 = I.halo.material.opacity;
+  I.badge.visible = false; I.pin.visible = true;
+  tween(700, p => { I.group.position.y = y0 * (1 - p); I.halo.material.opacity = h0 * (1 - p); tint(I, 1 - p); if (!switching && !FOC.k) setDim(1 - p); });
+  if (!switching) $('hint').textContent = HINT;
+}
+
+/* picking: badges, pins and landmarks first, then buildings and island grounds */
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 ray.camera = camera;
-function pick(e, list) { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera); return ray.intersectObjects(list)[0]; }
+function pick(e, list) {
+  const r = canvas.getBoundingClientRect();
+  mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera); return ray.intersectObjects(list.filter(o => o.visible))[0];
+}
+const badges = () => ORDER.map(k => IS[k] && IS[k].badge).filter(Boolean);
 let down = null;
 canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 canvas.addEventListener('pointermove', e => {
-  if (!D) return;
-  const hp = pick(e, pinSprites), hl = !hp && pick(e, lmSprites), tip = $('tip');
-  canvas.style.cursor = hp || hl ? 'pointer' : '';
-  if (hp || hl) {
-    tip.textContent = hp ? `Island ${hp.object.userData.island} · ${ISL[hp.object.userData.island].name}` : hl.object.userData.lm.name;
+  if (!cityMesh) return;
+  const hb = pick(e, badges()), hp = !hb && pick(e, pinSprites), hl = !hb && !hp && pick(e, lmSprites), tip = $('tip');
+  canvas.style.cursor = hb || hp || hl ? 'pointer' : '';
+  if (hb || hp || hl) {
+    tip.textContent = hb ? `Open Island ${hb.object.userData.badge}` : hp ? `Island ${hp.object.userData.island} · ${ISL[hp.object.userData.island].name}` : hl.object.userData.lm.name;
     tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 10 + 'px';
   } else tip.style.display = 'none';
 });
 canvas.addEventListener('pointerup', e => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !bMesh) return;
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !cityMesh) return;
+  const hb = pick(e, badges());
+  if (hb) { location.hash = 'island-' + hb.object.userData.badge.toLowerCase(); return; }
   const hp = pick(e, pinSprites);
-  if (hp) { location.hash = 'island-' + hp.object.userData.island.toLowerCase(); return; }
+  if (hp) { $('card').style.display = 'none'; focus(hp.object.userData.island); return; }
   const hl = pick(e, lmSprites);
   if (hl) { const l = hl.object.userData.lm; card(`<h2>${esc(l.name)}</h2><p>${esc(l.note)}</p>`); return; }
-  const hit = pick(e, [bMesh]);
-  if (!hit) { $('card').style.display = 'none'; return; }
-  const v = hit.face.a; let lo = 0, hi = bIndex.length - 1;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bIndex[m] <= v) lo = m; else hi = m - 1; }
-  const b = D.buildings[lo], t = b.t;
+  const hit = pick(e, bMeshes.concat(grounds));
+  if (!hit) { $('card').style.display = 'none'; unfocus(); return; }
+  const u = hit.object.userData;
+  if (u.island && FOC.k !== u.island) { $('card').style.display = 'none'; focus(u.island); return; }
+  if (u.ground) { location.hash = 'island-' + u.island.toLowerCase(); return; }
+  const v = hit.face.a, offs = u.offs; let lo = 0, hi = offs.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (offs[m] <= v) lo = m; else hi = m - 1; }
+  const b = D.buildings[u.ids[lo]], t = b.t;
   const rows = Object.keys(LAB).filter(k => t[k]).map(k => `<dt>${LAB[k]}</dt><dd>${esc(t[k] === 'yes' ? 'building' : t[k])}</dd>`).join('');
   card(`<h2>${esc(t.name || (t.building && t.building !== 'yes' ? t.building : 'Building'))}</h2>
     ${b.i ? `<p>On island ${b.i}, ${esc(ISL[b.i].name)}</p>` : ''}
@@ -260,7 +505,7 @@ canvas.addEventListener('pointerup', e => {
 function card(html) { $('cardBody').innerHTML = html; $('card').style.display = 'block'; }
 document.querySelector('#card .x').addEventListener('click', () => $('card').style.display = 'none');
 
-/* ---------------- intro animation: the island outline drawing itself ---------------- */
+/* ---------------- island transition: the island outline drawing itself ---------------- */
 function playIntro(k) {
   return new Promise(done => {
     const rings = D.islands[k].polys.map(p => p[0]);
@@ -274,14 +519,13 @@ function playIntro(k) {
       <g class="badge"><circle cx="${w / 2}" cy="${h / 2}" r="18" fill="#221F1F"/><text class="num" x="${w / 2}" y="${h / 2 + 5}" text-anchor="middle">${k}</text>
       <text class="cap" x="${w / 2}" y="${h + 40}" text-anchor="middle">Island ${k} · ${esc(ISL[k].name)}</text></g></svg>`;
     el.classList.add('on');
-    const t = matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 1400;
-    setTimeout(() => { el.classList.remove('on'); done(); }, t);
+    setTimeout(() => { el.classList.remove('on'); done(); }, RM ? 150 : 1400);
   });
 }
 
 /* ---------------- book viewer: one page at a time, drag to pan, wheel / pinch / buttons to zoom ---------------- */
 const view = $('view'), sheet = $('sheet');
-let pages = [], pi = 0, z = 1, tx = 0, ty = 0, base = 1, cur = null;
+let pages = [], pi = 0, z = 1, tx = 0, ty = 0, base = 1;
 function pageList(k) {
   const s = ISL[k];
   return [{intro:true, w:1200, h:760, html:`<div class="intro">
@@ -337,6 +581,7 @@ addEventListener('resize', () => { if ($('book').classList.contains('on')) fit()
 const book = $('book');
 async function open(k) {
   if (!D) return;
+  if (FOC.k !== k) focus(k);
   await playIntro(k);
   $('bTitle').textContent = `Island ${k}_${ISL[k].name}`; $('bSub').textContent = ISL[k].members;
   pages = pageList(k); book.classList.add('on'); show(0); $('bookClose').focus();
@@ -345,7 +590,7 @@ function close() { book.classList.remove('on'); if (location.hash) history.repla
 $('bookClose').addEventListener('click', close);
 book.addEventListener('click', e => { if (e.target === book) close(); });
 addEventListener('keydown', e => {
-  if (!book.classList.contains('on')) return;
+  if (!book.classList.contains('on')) { if (e.key === 'Escape') unfocus(); return; }
   if (e.key === 'ArrowRight') show(pi + 1); else if (e.key === 'ArrowLeft') show(pi - 1); else if (e.key === 'Escape') close();
   else if (e.key === '+' || e.key === '=') $('zin').click(); else if (e.key === '-') $('zout').click();
 });
