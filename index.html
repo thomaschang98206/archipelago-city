@@ -54,15 +54,15 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 /* book */
 #book{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(34,31,31,.5);z-index:4}
 #book.on{display:flex}
-.vol{position:relative;width:78vw;height:80vh;background:#fff;display:flex;flex-direction:column;box-shadow:0 10px 60px rgba(0,0,0,.35)}
+.vol{position:relative;width:min(94vw,calc((94vh - 132px) * 1.4185));background:#fff;display:flex;flex-direction:column;box-shadow:0 10px 60px rgba(0,0,0,.35)}
 .vol .hd{padding:12px 64px 8px 20px;border-bottom:2px solid var(--khaki)}
 .vol .hd h2{margin:0;font-size:clamp(18px,2.4vw,26px);font-weight:500;line-height:1.15}
 .vol .hd p{margin:2px 0 0;font-size:13px;font-weight:300}
-.view{position:relative;flex:1;min-height:0;overflow:hidden;background:#f4f4f4;touch-action:none;cursor:grab}
+.view{position:relative;flex:none;aspect-ratio:1800/1269;overflow:hidden;background:#f4f4f4;touch-action:none;cursor:grab}
 .view.drag{cursor:grabbing}
 .sheet{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;background:#fff}
 .sheet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.intro{width:1200px;height:760px;padding:56px 64px;display:grid;grid-template-columns:1fr 1fr;gap:56px;background:#fff}
+.intro{width:1200px;height:846px;padding:56px 64px;display:grid;grid-template-columns:1fr 1fr;gap:56px;background:#fff}
 .intro h3{margin:0 0 10px;font-size:22px;font-weight:500}
 .intro p{margin:0 0 18px;font-size:20px;line-height:1.6;font-weight:300}
 .intro figure{margin:0}
@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 .nav .mid{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:300}
 .nav .mid button{font-size:15px;min-width:40px;min-height:40px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--khaki);outline-offset:2px}
-@media(max-width:700px){.title p{display:none}#hint{right:20px}.vol{width:94vw;height:86vh}}
+@media(max-width:700px){.title p{display:none}#hint{right:20px}}
 @media(prefers-reduced-motion:reduce){#intro path,#intro .fillp,#intro .badge{animation-duration:.01s;animation-delay:0s}}
 </style>
 </head>
@@ -359,12 +359,6 @@ async function build() {
     slabG.translate(0, -6.4, 0);                       // top at 1.6; the thickness shows only when the island lifts
     const ground = new THREE.Mesh(slabG, gm); ground.castShadow = ground.receiveShadow = true; ground.userData = {island:k, ground:true};
     group.add(ground); grounds.push(ground);
-    if (isl.yellow && isl.yellow.length) {     // the spaces each group drew in yellow on its maps
-      const yg = THREE.BufferGeometryUtils.mergeBufferGeometries(isl.yellow.map(r => flat(new THREE.ExtrudeGeometry(new THREE.Shape(r.map(p => new THREE.Vector2(p[0], p[1]))), {depth:.4, bevelEnabled:false}))));
-      yg.translate(0, 1.6, 0);
-      const ym = new THREE.Mesh(yg, new THREE.MeshBasicMaterial({color:0xD9CC86, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}));
-      ym.receiveShadow = true; group.add(ym);
-    }
     const bm = new THREE.MeshLambertMaterial({color:BGREY.clone()});
     let bMesh = null;
     if (isB[k].g.length) {
@@ -534,7 +528,7 @@ const view = $('view'), sheet = $('sheet');
 let pages = [], pi = 0, z = 1, tx = 0, ty = 0, base = 1;
 function pageList(k) {
   const s = ISL[k];
-  return [{intro:true, w:1200, h:760, html:`<div class="intro">
+  return [{intro:true, w:1200, h:846, html:`<div class="intro">
       <div><h3>The island</h3><p>${esc(s.text)}</p><a class="film" href="${esc(s.film)}" target="_blank" rel="noopener">Watch the film</a></div>
       <div><h3>Reading Tafuri</h3><p>${esc(s.tafuri)}</p><figure><img src="img/tafuri-${k}.jpg" alt=""><figcaption>${esc(s.fig)} Manfredo Tafuri, Venice and the Renaissance (MIT Press, 1989).</figcaption></figure></div></div>`}]
     .concat([1, 2, 3, 4].map(n => ({src:`img/${k}-${n}.jpg`, w:1800, h:1269})));
