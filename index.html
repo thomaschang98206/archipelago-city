@@ -198,7 +198,7 @@ const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const VER = '2026-12-17d';   // bump on every update so phones fetch fresh data and pages
+const VER = '2026-12-17e';   // bump on every update so phones fetch fresh data and pages
 $('ver').textContent = 'v' + VER;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frame = () => new Promise(r => requestAnimationFrame(r));
@@ -394,12 +394,20 @@ function centroid(polys) {
   return [X / (3 * A), Y / (3 * A)];
 }
 
-/* city silhouettes (the booklet's locator shapes) */
+/* city silhouettes: the booklet's locator shapes, all at one scale (km), standing on a baseline */
+function silFit(c) {   // one city fitted to a unit box, y up, for the transitions
+  const rs = SIL[c] || [], pts = rs.flat(); if (!pts.length) return [];
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const s = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+  return rs.map(r => r.map(p => [(p[0] - cx) / s, -(p[1] - cy) / s]));
+}
 function silPath(c, size) {
-  return (SIL[c] || []).map(r => 'M' + r.map(p => `${(p[0] * size).toFixed(1)},${(-p[1] * size).toFixed(1)}`).join('L') + 'Z').join('');
+  return silFit(c).map(r => 'M' + r.map(p => `${(p[0] * size).toFixed(1)},${(-p[1] * size).toFixed(1)}`).join('L') + 'Z').join('');
 }
 function drawIndex() {
-  $('cities').innerHTML = ROUTE.map(c => `<a href="#${c}" ${c === CUR ? 'aria-current="page"' : ''} title="${esc(CITY[c].name + ' · ' + CITY[c].date)}"><svg viewBox="-0.56 -0.56 1.12 1.12" aria-hidden="true"><path d="${silPath(c, 1)}"/></svg>${CITY[c].name.toUpperCase()}</a>`).join('');
+  const S = 22;   // km shown by every icon, as in the booklet
+  const d = c => (SIL[c] || []).map(r => 'M' + r.map(p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join('L') + 'Z').join('');
+  $('cities').innerHTML = ROUTE.map(c => `<a href="#${c}" ${c === CUR ? 'aria-current="page"' : ''} title="${esc(CITY[c].name + ' · ' + CITY[c].date)}"><svg viewBox="${-S / 2} ${-S} ${S} ${S}" aria-hidden="true"><path d="${d(c)}"/></svg>${CITY[c].name.toUpperCase()}</a>`).join('');
 }
 
 function clearWorld() {
@@ -694,7 +702,7 @@ function playIntro(k) {
   });
 }
 function cityTransition(c) {   // returns when the minimum time has passed; the caller hides it
-  const d = (SIL[c] || []).map(r => 'M' + r.map(p => `${(p[0] * 300 + 150).toFixed(1)},${(150 - p[1] * 300).toFixed(1)}`).join('L') + 'Z').join('');
+  const d = silFit(c).map(r => 'M' + r.map(p => `${(p[0] * 300 + 150).toFixed(1)},${(150 - p[1] * 300).toFixed(1)}`).join('L') + 'Z').join('');
   outlineOverlay(d, 300, 300,
     `<text class="big" x="150" y="355" text-anchor="middle">${esc(CITY[c].name)}</text><text class="cap" x="150" y="382" text-anchor="middle">${esc(CITY[c].date)}</text>`);
   return sleep(RM ? 150 : 1900);
