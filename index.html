@@ -170,9 +170,9 @@ const ISL = {
 };
 /* the mainland visits: what their pins open */
 const SITE = {
-  PM: {title:'Politecnico di Milano', sub:'Milan · 21 October', pages:[{
-        left:{h:'Milan', p:['Milan grew in rings around the Duomo: the Roman and medieval centre, the Spanish walls of the sixteenth century and the railway belt of the nineteenth.', 'It was the first stop of the trip. We landed at Malpensa on 21 October and went on east by train, across the plain to Verona, Vicenza and the lagoon.']},
-        right:{h:'Politecnico di Milano', p:['Founded in 1863, the Politecnico is Italy’s largest technical university. Its school of architecture, urban planning and construction engineering is on the Leonardo campus in Città Studi, around the main building on Piazza Leonardo da Vinci.']}}]},
+  PM: {title:'Politecnico di Milano', sub:'Milan · the city and its school of architecture', pages:[{
+        left:{h:'Milan', p:['Milan grew in rings around the Duomo: the Roman and medieval centre, the Spanish walls of the sixteenth century and the railway belt of the nineteenth.', 'For us it was the way in: we landed at Malpensa on 21 October and went on east by train to Verona, Vicenza and the lagoon.']},
+        right:{h:'Politecnico di Milano', p:['Founded in 1863, the Politecnico is Italy’s largest technical university. Its school of architecture, urban planning and construction engineering is on the Leonardo campus in Città Studi, around the main building on Piazza Leonardo da Vinci. It was not part of our visits; it is marked here as the city’s school of architecture.']}}]},
   CV: {title:'Castelvecchio', sub:'Verona · 21 October', pages:[{
         left:{h:'Castelvecchio', p:['Castelvecchio was built in the fourteenth century by the Scaligeri on the bank of the Adige. From the late 1950s Carlo Scarpa converted it into the civic museum. He removed part of a later wing to expose the walls and moat again, and placed the equestrian statue of Cangrande at the junction of old and new structure, under a copper roof.', 'Walking through the museum, we looked mostly at how new steel and stone meet the old walls, and where Scarpa leaves a gap between them.']},
         right:{fig:'img/verona-photo.jpg', cap:'Castelvecchio, Verona. Photo: Allen (@up_artch1128).'}},
@@ -184,7 +184,7 @@ const SITE = {
 };
 const CITY = {
   milan:  {name:'Milan', date:'21 October', sub:'NCKU ARCH in Venice 2026 · 1 / 4', title:'Milan', file:'milan.json',
-           blurb:'Where the trip began. Click the black pin for the Politecnico, a white dot for a landmark, or a building to read about it.'},
+           blurb:'Where the trip began. Click the black pin to read about the city and the Politecnico, a white dot for a landmark.'},
   verona: {name:'Verona', date:'21 October', sub:'NCKU ARCH in Venice 2026 · 2 / 4', title:'Verona', file:'verona.json',
            blurb:'Scarpa’s Castelvecchio on the Adige. Click the black pin to open our pages, a white dot for a landmark.'},
   vicenza:{name:'Vicenza', date:'22 October', sub:'NCKU ARCH in Venice 2026 · 3 / 4', title:'Vicenza', file:'vicenza.json',
@@ -198,7 +198,7 @@ const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const VER = '2026-12-17c';   // bump on every update so phones fetch fresh data and pages
+const VER = '2026-12-17d';   // bump on every update so phones fetch fresh data and pages
 $('ver').textContent = 'v' + VER;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frame = () => new Promise(r => requestAnimationFrame(r));
