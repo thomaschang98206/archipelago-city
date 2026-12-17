@@ -202,7 +202,7 @@ const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const VER = '2026-12-17g';   // bump on every update so phones fetch fresh data and pages
+const VER = '2026-12-17h';   // bump on every update so phones fetch fresh data and pages
 $('ver').textContent = 'v' + VER;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frame = () => new Promise(r => requestAnimationFrame(r));
@@ -313,7 +313,7 @@ async function runLoader(ready, c) {
   if (!ok) { LS.innerHTML = ''; LC.className = ''; LC.innerHTML = '<div class="how">The map data could not be loaded.</div>'; $('skip').remove(); return false; }
   $('skip').remove();
   cityOutline(c);
-  await sleep(RM ? 300 : 1700);
+  await sleep(RM ? 300 : 2200);   // the outline finishes at about 1.5 s, then holds
   descend();
   $('loader').classList.add('out');
   setTimeout(() => $('loader').remove(), 900);
