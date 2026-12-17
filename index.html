@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archipelago City</title>
-<meta name="claude:search" content="An interactive 3D model of the island city of Venice in white, with five workshop islands marked by small black numbered pins. Click a building to read its name and dates, or click an island to open its pages in a book viewer you can drag and zoom, with links to each group's film. A companion to a student workshop booklet about Venice and Tainan.">
+<meta name="claude:search" content="An interactive 3D model of Venice and the mainland cities of the NCKU 2026 workshop: Milan, Verona, Vicenza and Venice. Five workshop islands open the groups' booklet pages, the mainland visits open booklet pages, and an activity log shows photos of the workshop placed on the map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -18,13 +18,35 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 .title .sub{font-weight:500;font-size:13px}
 #hint{position:fixed;left:20px;bottom:18px;font-size:13px;font-weight:300;background:rgba(255,255,255,.88);padding:6px 10px;max-width:calc(100% - 40px)}
 #credit{position:fixed;right:12px;bottom:10px;font-size:11px;font-weight:300;color:#2f3b47}
-#tip{position:fixed;pointer-events:none;background:#fff;font-size:12px;padding:3px 8px;display:none;box-shadow:0 1px 6px rgba(0,0,0,.15)}
-#card{position:fixed;right:16px;top:16px;width:min(320px,calc(100% - 32px));background:#fff;padding:16px 18px;display:none;box-shadow:0 2px 18px rgba(0,0,0,.12)}
+#tip{position:fixed;pointer-events:none;background:#fff;font-size:12px;padding:3px 8px;display:none;box-shadow:0 1px 6px rgba(0,0,0,.15);z-index:3}
+#card{position:fixed;right:16px;top:150px;width:min(320px,calc(100% - 32px));background:#fff;padding:16px 18px;display:none;box-shadow:0 2px 18px rgba(0,0,0,.12);z-index:2}
 #card h2{margin:0 0 4px;font-size:18px;font-weight:500;line-height:1.2;padding-right:30px}
 #card dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
 #card dt{color:var(--grey);font-weight:300}
 #card dd{margin:0}
 .x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink);z-index:2}
+/* city index: the route west to east, current city in black */
+#cities{position:fixed;right:16px;top:14px;display:flex;gap:4px;z-index:2}
+#cities a{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:64px;min-height:56px;padding:4px 6px;text-decoration:none;color:var(--grey);font-size:11px;font-weight:500;letter-spacing:.06em}
+#cities a svg{width:30px;height:30px}
+#cities a svg path{fill:currentColor}
+#cities a[aria-current]{color:var(--ink)}
+#cities a:hover{color:var(--ink)}
+/* activity log */
+#actBtn{position:fixed;right:16px;top:84px;width:48px;height:48px;border:0;background:#fff;cursor:pointer;display:none;place-items:center;box-shadow:0 1px 8px rgba(0,0,0,.12);z-index:2}
+#actBtn span{display:block;width:20px;height:2px;background:var(--ink);box-shadow:0 -6px 0 var(--ink),0 6px 0 var(--ink)}
+#actBtn[aria-expanded="true"]{background:var(--khaki)}
+#actPanel{position:fixed;right:0;top:0;bottom:0;width:min(360px,88vw);background:#fff;z-index:3;transform:translateX(100%);visibility:hidden;transition:transform .35s ease,visibility .35s;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.14)}
+#actPanel.on{transform:none;visibility:visible}
+#actPanel h2{margin:0;padding:18px 60px 4px 20px;font-size:20px;font-weight:500}
+#actPanel .lead{margin:0;padding:0 20px 12px;font-size:13px;font-weight:300;border-bottom:2px solid var(--khaki)}
+#actList{list-style:none;margin:0;padding:6px 0;overflow-y:auto;flex:1}
+#actList button{display:grid;grid-template-columns:34px 1fr;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 20px;cursor:pointer;font:inherit;color:var(--ink)}
+#actList button:hover,#actList button:focus-visible{background:#f4f4f2}
+#actList .n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--khaki);border:2px solid var(--ink);font-size:13px;font-weight:500}
+#actList .d{font-size:12px;font-weight:500;color:var(--grey)}
+#actList .t{font-size:15px;font-weight:400;line-height:1.3}
+#actList .c{font-size:12px;font-weight:300;color:var(--grey)}
 /* loading film: three ways of filming, then the city */
 #loader{position:fixed;inset:0;z-index:7;background:var(--water);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:opacity .8s ease}
 #loader.out{opacity:0;pointer-events:none}
@@ -40,8 +62,8 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 #ldsvg .vd{fill:none;stroke:var(--ink);stroke-width:13;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.1s ease forwards}
 #ldsvg .vf{fill:#fff;opacity:0;animation:fadein .5s .8s ease forwards}
 #ldsvg .vi{fill:#A7A9AB;opacity:0;animation:fadein .4s 1.1s ease forwards}
-/* island transition */
-#intro{position:fixed;inset:0;display:none;place-items:center;background:var(--water);z-index:5}
+/* island and city transitions */
+#intro{position:fixed;inset:0;display:none;place-items:center;background:var(--water);z-index:6}
 #intro.on{display:grid}
 #intro svg{width:min(46vmin,360px);height:min(46vmin,360px);overflow:visible}
 #intro path{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1s ease forwards}
@@ -49,6 +71,7 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 #intro .num{font:500 15px Lexend,sans-serif;fill:#fff}
 #intro .badge{opacity:0;animation:fadein .3s .9s ease forwards}
 #intro .cap{font:300 14px Lexend,sans-serif;fill:var(--ink)}
+#intro .big{font:200 34px Lexend,sans-serif;fill:var(--ink)}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fadein{to{opacity:1}}
 /* book */
@@ -66,7 +89,7 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 .intro h3{margin:0 0 10px;font-size:22px;font-weight:500}
 .intro p{margin:0 0 18px;font-size:20px;line-height:1.6;font-weight:300}
 .intro figure{margin:0}
-.intro figure img{width:auto;height:auto;max-width:100%;max-height:330px;pointer-events:none}
+.intro figure img{width:auto;height:auto;max-width:100%;max-height:360px;pointer-events:none}
 .intro figcaption{font-size:14px;color:var(--grey);font-weight:300;margin-top:6px}
 .film{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;font-size:18px;pointer-events:auto}
 .film::before{content:"";border-left:12px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
@@ -76,18 +99,26 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 .nav .mid{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:300}
 .nav .mid button{font-size:15px;min-width:40px;min-height:40px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--khaki);outline-offset:2px}
-@media(max-width:700px){.title p{display:none}#hint{right:20px}}
-@media(prefers-reduced-motion:reduce){#intro path,#intro .fillp,#intro .badge{animation-duration:.01s;animation-delay:0s}}
+@media(max-width:700px){.title p{display:none}#hint{right:20px}#cities{left:12px;right:auto;top:84px}#cities a{min-width:52px;font-size:10px}#cities a svg{width:24px;height:24px}#actBtn{top:150px}#card{top:220px}}
+@media(prefers-reduced-motion:reduce){#intro path,#intro .fillp,#intro .badge{animation-duration:.01s;animation-delay:0s}#actPanel{transition:none}}
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="3D model of the island city of Venice"></canvas>
+<canvas id="scene" aria-label="3D model of the city"></canvas>
 <div class="title">
-  <div class="sub">NCKU ARCH in Venice 2026</div>
-  <h1>Archipelago City</h1>
-  <p>The island city of Venice and the five workshop islands, in grey, numbered after Saverio Muratori’s plates. Zoom in, click a black pin to open an island’s pages, or a building to read about it.</p>
+  <div class="sub" id="tSub">NCKU ARCH in Venice 2026</div>
+  <h1 id="tH">Archipelago City</h1>
+  <p id="tP"></p>
 </div>
-<div id="hint">Drag to turn · scroll or pinch to zoom · click an island pin</div>
+<nav id="cities" aria-label="Cities of the trip"></nav>
+<button id="actBtn" aria-label="Activity log" aria-expanded="false" aria-controls="actPanel"><span></span></button>
+<aside id="actPanel" aria-label="Activity log">
+  <button class="x" id="actClose" aria-label="Close the activity log">×</button>
+  <h2>Activity log</h2>
+  <p class="lead">Where we were, day by day. Pick a line or a yellow mark on the map.</p>
+  <ol id="actList"></ol>
+</aside>
+<div id="hint"></div>
 <div id="credit">Map data © OpenStreetMap contributors (ODbL) · <span id="ver"></span></div>
 <div id="tip"></div>
 <aside id="card" role="dialog" aria-live="polite"><button class="x" aria-label="Close">×</button><div id="cardBody"></div></aside>
@@ -97,7 +128,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--khaki);outline-offs
   <div id="ldcap"></div>
   <button id="skip">Skip ›</button>
 </div>
-<div id="book" role="dialog" aria-modal="true" aria-label="Island pages">
+<div id="book" role="dialog" aria-modal="true" aria-label="Pages">
   <div class="vol">
     <button class="x" aria-label="Close" id="bookClose">×</button>
     <div class="hd"><h2 id="bTitle"></h2><p id="bSub"></p></div>
@@ -137,17 +168,43 @@ const ISL = {
        tafuri:'Campo Due Pozzi is not in the book, but its neighbour is. Tafuri calls the Arsenal an “other city,” secret from 1539, with housing, work and services but no message for the public (p. 120). Beside it, Sansovino’s San Martino was turned 90° to face the campo and the way to the Arsenal gate (pp. 52–56).',
        fig:'fig. 105, the Arsenal in Matteo Pagan’s map, 1567.'}
 };
+/* the mainland visits: what their pins open */
+const SITE = {
+  PM: {title:'Politecnico di Milano', sub:'Milan · 21 October', pages:[{
+        left:{h:'Milan', p:['Milan grew in rings around the Duomo: the Roman and medieval centre, the Spanish walls of the sixteenth century and the railway belt of the nineteenth.', 'It was the first stop of the trip. We landed at Malpensa on 21 October and went on east by train, across the plain to Verona, Vicenza and the lagoon.']},
+        right:{h:'Politecnico di Milano', p:['Founded in 1863, the Politecnico is Italy’s largest technical university. Its school of architecture, urban planning and construction engineering is on the Leonardo campus in Città Studi, around the main building on Piazza Leonardo da Vinci.']}}]},
+  CV: {title:'Castelvecchio', sub:'Verona · 21 October', pages:[{
+        left:{h:'Castelvecchio', p:['Castelvecchio was built in the fourteenth century by the Scaligeri on the bank of the Adige. From the late 1950s Carlo Scarpa converted it into the civic museum. He removed part of a later wing to expose the walls and moat again, and placed the equestrian statue of Cangrande at the junction of old and new structure, under a copper roof.', 'Walking through the museum, we looked mostly at how new steel and stone meet the old walls, and where Scarpa leaves a gap between them.']},
+        right:{fig:'img/verona-photo.jpg', cap:'Castelvecchio, Verona. Photo: Allen (@up_artch1128).'}},
+        'img/verona-2.jpg', 'img/verona-3.jpg', 'img/verona-1.jpg', 'img/mainland-1.jpg']},
+  BP: {title:'Basilica Palladiana', sub:'Vicenza · 22 October', pages:[{
+        left:{h:'Basilica Palladiana', p:['The Palazzo della Ragione was a fifteenth-century Gothic town hall. In 1549 Palladio won the commission to add two storeys of stone loggias around it, using a repeated serliana to absorb the irregular bays of the old building. The work was finished in 1614, long after his death.', 'The old hall was kept and given a new outer façade, a direct example of a Renaissance building wrapping an existing one rather than replacing it.']},
+        right:{fig:'img/act/vicenza-basilica.jpg', cap:'Under the loggia, the morning of 22 October.'}},
+        'img/vicenza-1.jpg', 'img/mainland-1.jpg']}
+};
+const CITY = {
+  milan:  {name:'Milan', date:'21 October', sub:'NCKU ARCH in Venice 2026 · 1 / 4', title:'Milan', file:'milan.json',
+           blurb:'Where the trip began. Click the black pin for the Politecnico, a white dot for a landmark, or a building to read about it.'},
+  verona: {name:'Verona', date:'21 October', sub:'NCKU ARCH in Venice 2026 · 2 / 4', title:'Verona', file:'verona.json',
+           blurb:'Scarpa’s Castelvecchio on the Adige. Click the black pin to open our pages, a white dot for a landmark.'},
+  vicenza:{name:'Vicenza', date:'22 October', sub:'NCKU ARCH in Venice 2026 · 3 / 4', title:'Vicenza', file:'vicenza.json',
+           blurb:'Palladio’s Basilica on Piazza dei Signori. Click the black pin to open our pages, a white dot for a landmark.'},
+  venice: {name:'Venice', date:'22–26 October', sub:'NCKU ARCH in Venice 2026 · 4 / 4', title:'Archipelago City', file:'venice.json',
+           blurb:'The island city of Venice and the five workshop islands, in grey, numbered after Saverio Muratori’s plates. Click a black pin to fly to an island, or open the activity log on the right.'}
+};
+const ROUTE = ['milan', 'verona', 'vicenza', 'venice'];
 const ORDER = ['I','III','V','VII','XI'];
 const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'Use', tourism:'Tourism',
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const VER = '2026-12-16c';   // bump on every update so phones fetch fresh data and pages
+const VER = '2026-12-17b';   // bump on every update so phones fetch fresh data and pages
 $('ver').textContent = 'v' + VER;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frame = () => new Promise(r => requestAnimationFrame(r));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const HINT = 'Drag to turn · scroll or pinch to zoom · click an island pin';
+const getJSON = f => fetch(f + '?v=' + VER).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const HINT = {venice:'Drag to turn · scroll or pinch to zoom · click an island pin', other:'Drag to turn · scroll or pinch to zoom · click the black pin'};
 
 /* ---------------- loading film: Ozu, Godard, Cassavetes in axonometric, then the city ---------------- */
 const LS = $('ldsvg'), LC = $('ldcap');
@@ -170,7 +227,7 @@ const cone = (x, y, z, a, len = 5.6, f = 0.42) =>
   `<polygon points="${P([[x, y, z], [x + Math.cos(a - f) * len, y + Math.sin(a - f) * len, z], [x + Math.cos(a + f) * len, y + Math.sin(a + f) * len, z]])}" fill="#E0D59A" fill-opacity=".72" stroke="#221F1F" stroke-width=".7"/>`;
 const cam = (x, y, z) => { const [a, b] = iso(x, y, 0), [c, d] = iso(x, y, z); return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#221F1F" stroke-width=".8" stroke-dasharray="2 2"/><rect x="${+c - 5}" y="${+d - 4}" width="10" height="8" fill="#221F1F" stroke="#fff" stroke-width="1"/>`; };
 const scene3 = (boxes, figs) => boxes.map(b => ({k: b[0] + b[2] / 2 + b[1] + b[3] / 2, s: box(b)})).concat(figs).sort((p, q) => p.k - q.k).map(o => o.s).join('');
-const bar = (t, cuts) => {   // the take: cuts show as gaps
+const bar = (t, cuts) => {
   const W = 220, x0 = -110, y = 205; let s = `<rect x="${x0}" y="${y}" width="${W}" height="5" fill="#fff" fill-opacity=".5"/>`;
   const segs = cuts + 1;
   for (let i = 0; i < segs; i++) {
@@ -224,26 +281,34 @@ function playShot(sh, i) {
     })(t0);
   });
 }
-function cityOutline() {   // the whole city drawing itself, like the island transition
-  const [x0, y0, x1, y1] = D.bbox, pad = 80;
-  const ring = r => { const out = []; let lx = 1e9, ly = 1e9; for (const p of r) if (Math.hypot(p[0] - lx, p[1] - ly) > 14) { out.push(p); lx = p[0]; ly = p[1]; } return out; };
-  const area = r => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
-  const d = r => 'M' + ring(r).map(p => `${p[0].toFixed(0)},${(-p[1]).toFixed(0)}`).join('L') + 'Z';
-  const land = D.land.map(r => r[0]).filter(r => area(r) > 4000);
-  let s = land.map(r => `<path class="vf" d="${d(r)}"/>`).join('');
-  for (const k of ORDER) s += D.islands[k].polys.map(r => `<path class="vi" d="${d(r[0])}"/>`).join('');
-  s += land.map(r => `<path class="vd" pathLength="1000" d="${d(r)}"/>`).join('');
-  LS.setAttribute('viewBox', `${x0 - pad} ${-y1 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`);
+const ring = (r, tol) => { const out = []; let lx = 1e9, ly = 1e9; for (const p of r) if (Math.hypot(p[0] - lx, p[1] - ly) > tol) { out.push(p); lx = p[0]; ly = p[1]; } return out; };
+const areaOf = r => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+function cityOutline(c) {   // the whole city drawing itself, like the island transition
+  let s;
+  if (c === 'venice') {
+    const [x0, y0, x1, y1] = D.bbox, pad = 80;
+    const d = r => 'M' + ring(r, 14).map(p => `${p[0].toFixed(0)},${(-p[1]).toFixed(0)}`).join('L') + 'Z';
+    const land = D.land.map(r => r[0]).filter(r => areaOf(r) > 4000);
+    s = land.map(r => `<path class="vf" d="${d(r)}"/>`).join('');
+    for (const k of ORDER) s += D.islands[k].polys.map(r => `<path class="vi" d="${d(r[0])}"/>`).join('');
+    s += land.map(r => `<path class="vd" pathLength="1000" d="${d(r)}"/>`).join('');
+    LS.setAttribute('viewBox', `${x0 - pad} ${-y1 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`);
+  } else {
+    const d = silPath(c, 1000);
+    s = `<path class="vf" d="${d}"/><path class="vd" pathLength="1000" d="${d}"/>`;
+    LS.setAttribute('viewBox', '-560 -560 1120 1120');
+  }
   LS.innerHTML = s;
-  LC.className = 'city'; LC.innerHTML = `<div class="k">NCKU ARCH IN VENICE 2026</div><div class="who">Archipelago City</div><div class="how">Venice and five workshop islands</div>`;
+  const C = CITY[c];
+  LC.className = 'city'; LC.innerHTML = `<div class="k">NCKU ARCH IN VENICE 2026</div><div class="who">${esc(C.title)}</div><div class="how">${c === 'venice' ? 'Venice and five workshop islands' : esc(C.name + ' · ' + C.date)}</div>`;
 }
-async function runLoader(ready) {
+async function runLoader(ready, c) {
   if (!RM) for (let i = 0; i < SHOTS.length && !skip; i++) await playShot(SHOTS[i], i);
   let ok = true;
   await ready.catch(() => { ok = false; });
   if (!ok) { LS.innerHTML = ''; LC.className = ''; LC.innerHTML = '<div class="how">The map data could not be loaded.</div>'; $('skip').remove(); return false; }
   $('skip').remove();
-  cityOutline();
+  cityOutline(c);
   await sleep(RM ? 300 : 1700);
   descend();
   $('loader').classList.add('out');
@@ -261,6 +326,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x92B3D5);
 scene.fog = new THREE.Fog(0x92B3D5, 6000, 14000);
 const camera = new THREE.PerspectiveCamera(38, 1, 2, 20000);
+scene.add(camera);
 const controls = new THREE.OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.maxPolarAngle = 1.25; controls.minDistance = 90; controls.maxDistance = 9000;
 controls.zoomSpeed = 1.2;
@@ -270,6 +336,9 @@ sun.position.set(-900, 1400, 600); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, {left:-3600, right:3600, top:2600, bottom:-2600, near:10, far:8000});
 scene.add(sun);
+// activity mode: a half-transparent grey sheet in front of the city (still turnable), marks drawn above it
+const grey = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({color:0x808080, transparent:true, opacity:.5, depthTest:false, depthWrite:false}));
+grey.position.z = -3; grey.renderOrder = 50; grey.visible = false; camera.add(grey);
 
 const toShape = rings => {
   const sh = new THREE.Shape(rings[0].map(p => new THREE.Vector2(p[0], p[1])));
@@ -278,30 +347,28 @@ const toShape = rings => {
 };
 const flat = g => { g.rotateX(-Math.PI / 2); return g; };   // shape XY (east,north) -> world X,-Z ; extrusion -> up
 
-let D, cityMesh, landMat, cityMat, pinSprites = [], lmSprites = [], bMeshes = [], grounds = [];
-const IS = {};          // per island: group, materials, halo, pin, badge, centre
+let D = null, CUR = null, world = null, cityMesh, landMat, cityMat, pinSprites = [], lmSprites = [], bMeshes = [], grounds = [], SIL = {};
+let IS = {};          // per pin (island or visit): group, halo, pin, badge, centre
 const LIFT = 14;
-const GREY = new THREE.Color(0xA7A9AB), BGREY = new THREE.Color(0x9ea1a3), WHITE = new THREE.Color(0xffffff);
 const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
 addEventListener('resize', resize); resize();
 
-/* sprite textures drawn on canvas; sizeAttenuation:false keeps a constant screen size and the sprite is part of the 3D scene (no drift) */
 function pinTexture(label) {
   const c = document.createElement('canvas'), s = 4, w = 64 * s, h = 120 * s; c.width = w; c.height = h;
   const g = c.getContext('2d');
-  g.fillStyle = '#221F1F'; g.fillRect(w / 2 - 1.5 * s, 46 * s, 3 * s, h - 46 * s);     // stem to the bottom edge (= ground point)
+  g.fillStyle = '#221F1F'; g.fillRect(w / 2 - 1.5 * s, 46 * s, 3 * s, h - 46 * s);
   g.beginPath(); g.arc(w / 2, 26 * s, 22 * s, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
   g.beginPath(); g.arc(w / 2, 26 * s, 20 * s, 0, Math.PI * 2); g.fillStyle = '#221F1F'; g.fill();
   g.fillStyle = '#fff'; g.font = `500 ${label.length > 2 ? 15 * s : 17 * s}px Lexend, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(label, w / 2, 27 * s);
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return {t, ratio: w / h};
 }
-function badgeTexture(label) {      // circle + numeral only, bottom edge = ground point
+function badgeTexture(label, fill = '#221F1F', ink = '#fff', ringC = '#fff') {
   const c = document.createElement('canvas'), s = 4, w = 64 * s; c.width = c.height = w;
   const g = c.getContext('2d');
-  g.beginPath(); g.arc(w / 2, w / 2, 30 * s, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
-  g.beginPath(); g.arc(w / 2, w / 2, 27 * s, 0, Math.PI * 2); g.fillStyle = '#221F1F'; g.fill();
-  g.fillStyle = '#fff'; g.font = `500 ${label.length > 2 ? 21 * s : 24 * s}px Lexend, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.beginPath(); g.arc(w / 2, w / 2, 30 * s, 0, Math.PI * 2); g.fillStyle = ringC; g.fill();
+  g.beginPath(); g.arc(w / 2, w / 2, 27 * s, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
+  g.fillStyle = ink; g.font = `500 ${label.length > 2 ? 21 * s : 24 * s}px Lexend, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(label, w / 2, w / 2 + 1.5 * s);
   return new THREE.CanvasTexture(c);
 }
@@ -311,7 +378,7 @@ function dotTexture() {
   g.beginPath(); g.arc(32, 32, 17, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
   return new THREE.CanvasTexture(c);
 }
-function haloTexture(polys, cx, cy, side) {   // soft white glow of the island footprint
+function haloTexture(polys, cx, cy, side) {
   const c = document.createElement('canvas'), N = 256; c.width = c.height = N; const g = c.getContext('2d');
   g.shadowColor = '#fff'; g.shadowBlur = 34; g.shadowOffsetX = 2000; g.fillStyle = '#fff';
   for (let pass = 0; pass < 4; pass++) for (const r of polys) {
@@ -327,76 +394,115 @@ function centroid(polys) {
   return [X / (3 * A), Y / (3 * A)];
 }
 
-const ready = fetch('venice.json?v=' + VER).then(r => r.json()).then(async data => { D = data; await build(); });
-runLoader(ready).then(ok => { if (ok) route(); });
+/* city silhouettes (the booklet's locator shapes) */
+function silPath(c, size) {
+  return (SIL[c] || []).map(r => 'M' + r.map(p => `${(p[0] * size).toFixed(1)},${(-p[1] * size).toFixed(1)}`).join('L') + 'Z').join('');
+}
+function drawIndex() {
+  $('cities').innerHTML = ROUTE.map(c => `<a href="#${c}" ${c === CUR ? 'aria-current="page"' : ''} title="${esc(CITY[c].name + ' · ' + CITY[c].date)}"><svg viewBox="-0.56 -0.56 1.12 1.12" aria-hidden="true"><path d="${silPath(c, 1)}"/></svg>${CITY[c].name.toUpperCase()}</a>`).join('');
+}
 
-async function build() {
-  const [x0, y0, x1, y1] = D.bbox;
-  const water = new THREE.Mesh(flat(new THREE.PlaneGeometry(x1 - x0 + 6000, y1 - y0 + 6000)), new THREE.MeshBasicMaterial({color:0x92B3D5}));
-  scene.add(water);
-  landMat = new THREE.MeshLambertMaterial({color:0xffffff});
-  const land = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(D.land.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:1.2, bevelEnabled:false})))), landMat);
-  land.receiveShadow = true; scene.add(land);
-  await frame();
-  // buildings: the city in one mesh, each island in its own (so it can lift)
-  const city = {g:[], offs:[], ids:[], off:0}, isB = {};
-  for (const k of ORDER) isB[k] = {g:[], offs:[], ids:[], off:0};
+function clearWorld() {
+  if (world) { scene.remove(world); world.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+  world = new THREE.Group(); scene.add(world);
+  pinSprites = []; lmSprites = []; bMeshes = []; grounds = []; IS = {}; actMarks = []; FOC.k = null; FOC.settled = 0; dimLvl = 0; cityMesh = null;
+}
+function addPin(k, label, anchor, polys, group) {
+  const pts = polys.flatMap(r => r[0]);
+  let cc = polys.length ? centroid(polys) : anchor;
+  if (!isFinite(cc[0]) || !isFinite(cc[1])) cc = anchor;
+  const R = pts.length ? Math.max(30, ...pts.map(p => Math.hypot(p[0] - cc[0], p[1] - cc[1]))) : 60;
+  const side = R * 2 + 260;
+  const halo = new THREE.Mesh(flat(new THREE.PlaneGeometry(side, side)),
+    new THREE.MeshBasicMaterial({map:haloTexture(polys, cc[0], cc[1], side), transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+  halo.position.set(cc[0], 1.35, -cc[1]); halo.renderOrder = 2; world.add(halo);
+  const {t, ratio} = pinTexture(label);
+  const pin = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false, sizeAttenuation:false, transparent:true}));
+  pin.center.set(0.5, 0); pin.renderOrder = 10; pin.scale.set(0.075 * ratio, 0.075, 1);
+  pin.position.set(anchor[0], 2, -anchor[1]); pin.userData = {island:k};
+  world.add(pin); pinSprites.push(pin);
+  const badge = new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTexture(label), depthTest:false, sizeAttenuation:false, transparent:true}));
+  badge.center.set(0.5, 0); badge.renderOrder = 11; badge.scale.set(0.06, 0.06, 1); badge.visible = false; badge.userData = {badge:k};
+  world.add(badge);
+  IS[k] = {group, halo, pin, badge, c:cc, R};
+}
+function addLandmarks() {
+  const dt = dotTexture();
+  for (const l of D.landmarks) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:dt, depthTest:false, sizeAttenuation:false, transparent:true}));
+    sp.scale.set(0.016, 0.016, 1); sp.renderOrder = 9;
+    sp.position.set(l.xy[0], 2, -l.xy[1]); sp.userData = {lm:l}; world.add(sp); lmSprites.push(sp);
+  }
+}
+async function buildingMeshes() {   // the city in one mesh, each pinned place in its own (so it can lift)
+  const city = {g:[], offs:[], ids:[], off:0}, part = {};
   for (let n = 0; n < D.buildings.length; n++) {
-    const b = D.buildings[n], T = b.i && isB[b.i] ? isB[b.i] : city;
+    const b = D.buildings[n], k = b.i, T = k ? (part[k] = part[k] || {g:[], offs:[], ids:[], off:0}) : city;
     const g = flat(new THREE.ExtrudeGeometry(toShape(b.p), {depth:b.h, bevelEnabled:false}));
     g.translate(0, 1.6, 0);
     T.g.push(g); T.offs.push(T.off); T.ids.push(n); T.off += g.attributes.position.count;
     if (n % 700 === 699) await frame();
   }
   cityMat = new THREE.MeshLambertMaterial({color:0xf7f7f7});
-  cityMesh = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(city.g), cityMat);
-  cityMesh.castShadow = cityMesh.receiveShadow = true; cityMesh.userData = {offs:city.offs, ids:city.ids};
-  scene.add(cityMesh); bMeshes.push(cityMesh);
-  await frame();
-  const dt = dotTexture();
-  for (const k of ORDER) {
-    const isl = D.islands[k], group = new THREE.Group();
-    const gm = new THREE.MeshLambertMaterial({color:GREY.clone()});
-    const slabG = THREE.BufferGeometryUtils.mergeBufferGeometries(isl.polys.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:8, bevelEnabled:false}))));
-    slabG.translate(0, -6.4, 0);                       // top at 1.6; the thickness shows only when the island lifts
-    const ground = new THREE.Mesh(slabG, gm); ground.castShadow = ground.receiveShadow = true; ground.userData = {island:k, ground:true};
-    group.add(ground); grounds.push(ground);
-    const bm = new THREE.MeshLambertMaterial({color:BGREY.clone()});
-    let bMesh = null;
-    if (isB[k].g.length) {
-      bMesh = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(isB[k].g), bm);
-      bMesh.castShadow = bMesh.receiveShadow = true; bMesh.userData = {island:k, offs:isB[k].offs, ids:isB[k].ids};
-      group.add(bMesh); bMeshes.push(bMesh);
-    }
-    scene.add(group);
-    const c = centroid(isl.polys), pts = isl.polys.flatMap(r => r[0]);
-    const R = Math.max(...pts.map(p => Math.hypot(p[0] - c[0], p[1] - c[1])));
-    const side = R * 2 + 260;
-    const halo = new THREE.Mesh(flat(new THREE.PlaneGeometry(side, side)),
-      new THREE.MeshBasicMaterial({map:haloTexture(isl.polys, c[0], c[1], side), transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
-    halo.position.set(c[0], 1.35, -c[1]); halo.renderOrder = 2; scene.add(halo);
-    const {t, ratio} = pinTexture(k);
-    const pin = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false, sizeAttenuation:false, transparent:true}));
-    pin.center.set(0.5, 0); pin.renderOrder = 10; pin.scale.set(0.075 * ratio, 0.075, 1);
-    const a = isl.anchor; pin.position.set(a[0], 2, -a[1]); pin.userData = {island:k};
-    scene.add(pin); pinSprites.push(pin);
-    const badge = new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTexture(k), depthTest:false, sizeAttenuation:false, transparent:true}));
-    badge.center.set(0.5, 0); badge.renderOrder = 11; badge.scale.set(0.06, 0.06, 1); badge.visible = false; badge.userData = {badge:k};
-    scene.add(badge);
-    IS[k] = {group, gm, bm, halo, pin, badge, c, R};
-  }
-  for (const l of D.landmarks) {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:dt, depthTest:false, sizeAttenuation:false, transparent:true}));
-    sp.scale.set(0.016, 0.016, 1); sp.renderOrder = 9;
-    sp.position.set(l.xy[0], 2, -l.xy[1]); sp.userData = {lm:l}; scene.add(sp); lmSprites.push(sp);
-  }
-  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, span = Math.max(x1 - x0, (y1 - y0) * camera.aspect);
-  controls.target.set(mx, 0, -my);
-  camera.position.set(mx, span * 0.95, -my + span * 0.42);
-  controls.update();
-  requestAnimationFrame(loop);
+  const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(city.g), cityMat);
+  m.castShadow = m.receiveShadow = true; m.userData = {offs:city.offs, ids:city.ids};
+  world.add(m); bMeshes.push(m);
+  return [m, part];
 }
-function descend() {      // after the loading film: settle from a little higher
+function partMesh(k, part, color) {
+  if (!part) return null;
+  const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(part.g), new THREE.MeshLambertMaterial({color}));
+  m.castShadow = m.receiveShadow = true; m.userData = {island:k, offs:part.offs, ids:part.ids}; bMeshes.push(m); return m;
+}
+async function build() {
+  let cm, part;
+  if (D.land) {   // Venice: lagoon, islands
+    const [x0, y0, x1, y1] = D.bbox;
+    world.add(new THREE.Mesh(flat(new THREE.PlaneGeometry(x1 - x0 + 6000, y1 - y0 + 6000)), new THREE.MeshBasicMaterial({color:0x92B3D5})));
+    landMat = new THREE.MeshLambertMaterial({color:0xffffff});
+    const land = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(D.land.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:1.2, bevelEnabled:false})))), landMat);
+    land.receiveShadow = true; world.add(land);
+    await frame();
+    [cm, part] = await buildingMeshes();
+    for (const k of ORDER) {
+      const isl = D.islands[k], group = new THREE.Group();
+      const slabG = THREE.BufferGeometryUtils.mergeBufferGeometries(isl.polys.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:8, bevelEnabled:false}))));
+      slabG.translate(0, -6.4, 0);
+      const ground = new THREE.Mesh(slabG, new THREE.MeshLambertMaterial({color:0xA7A9AB})); ground.castShadow = ground.receiveShadow = true; ground.userData = {island:k, ground:true};
+      group.add(ground); grounds.push(ground);
+      const bm = partMesh(k, part[k], 0x9ea1a3); if (bm) group.add(bm);
+      world.add(group);
+      addPin(k, k, isl.anchor, isl.polys, group);
+    }
+    const span = Math.max(x1 - x0, (y1 - y0) * camera.aspect);
+    controls.target.set((x0 + x1) / 2, 0, -(y0 + y1) / 2);
+    camera.position.set((x0 + x1) / 2, span * 0.95, -(y0 + y1) / 2 + span * 0.42);
+  } else {        // a mainland city: a round model cut around the visit
+    landMat = new THREE.MeshLambertMaterial({color:0xffffff});
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(D.R, D.R, 6, 128), landMat);
+    disc.position.y = -1.8; disc.receiveShadow = true; world.add(disc);
+    if (D.water.length) {
+      const wg = THREE.BufferGeometryUtils.mergeBufferGeometries(D.water.map(r => flat(new THREE.ExtrudeGeometry(toShape(r), {depth:.3, bevelEnabled:false}))));
+      wg.translate(0, 1.25, 0);
+      world.add(new THREE.Mesh(wg, new THREE.MeshBasicMaterial({color:0x92B3D5})));
+    }
+    await frame();
+    [cm, part] = await buildingMeshes();
+    for (const k of Object.keys(D.sites)) {
+      const s = D.sites[k], group = new THREE.Group();
+      const bm = partMesh(k, part[k], 0x9ea1a3); if (bm) group.add(bm);
+      world.add(group);
+      addPin(k, k, s.anchor, s.polys, group);
+    }
+    const span = D.R * 3.1 * Math.max(1, 1.3 / camera.aspect);
+    controls.target.set(0, 0, 0);
+    camera.position.set(0, span * 0.85, span * 0.6);
+  }
+  cityMesh = cm;
+  addLandmarks();
+  controls.update();
+}
+function descend() {
   if (RM) return;
   const to = camera.position.clone(), from = controls.target.clone().add(to.clone().sub(controls.target).multiplyScalar(1.35));
   camera.position.copy(from);
@@ -418,7 +524,7 @@ function loop(now) {
     const w = tweens[i], p = Math.min(1, (now - w.t0) / w.dur);
     w.fn(w.ease(p)); if (p >= 1) { tweens.splice(i, 1); w.res(); }
   }
-  if (FOC.k && FOC.settled) {       // hop, hop, pause: an invitation to click
+  if (FOC.k && FOC.settled && IS[FOC.k]) {       // hop, hop, pause: an invitation to click
     const I = IS[FOC.k], ph = ((now - FOC.settled) % 1400) / 1000, hop = camera.position.distanceTo(I.badge.position) * 0.045;
     const u = ph < .44 ? ph / .44 : 0, v = ph >= .5 && ph < .8 ? (ph - .5) / .3 : 0;
     I.badge.position.y = LIFT + 2 + hop * 4 * u * (1 - u) + hop * .45 * 4 * v * (1 - v);
@@ -426,27 +532,34 @@ function loop(now) {
   }
   controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
 }
+requestAnimationFrame(loop);
 
-/* ---------------- focus an island: fly in, lift, glow, the pin comes down to a bouncing badge ---------------- */
-let dimLvl = 0;
-const setDim = p => { dimLvl = p; landMat.color.setScalar(1 - .36 * p); cityMat.color.setScalar(.97 - .33 * p); };
-const tint = () => {};   // the island keeps its grey; only the ground beneath it glows
-async function focus(k) {
-  if (!D || FOC.k === k) return;
-  if (FOC.k) unfocus(true);
-  FOC.k = k; FOC.settled = 0;
-  const I = IS[k], hint = $('hint');
-  hint.textContent = `Island ${k} · ${ISL[k].name} — click the circle to open its pages`;
-  I.pin.visible = false;
-  const tgt = new THREE.Vector3(I.c[0], LIFT, -I.c[1]);
+/* ---------------- fly the camera ---------------- */
+async function flyTo(tgt, dist, dur = 2200) {
   const fromT = controls.target.clone(), fromP = camera.position.clone();
-  const az = Math.atan2(fromP.x - fromT.x, fromP.z - fromT.z), pol = 0.88, dist = Math.max(720, I.R * 5.5);
+  const az = Math.atan2(fromP.x - fromT.x, fromP.z - fromT.z), pol = 0.88;
   const toP = new THREE.Vector3(tgt.x + Math.sin(az) * Math.sin(pol) * dist, tgt.y + Math.cos(pol) * dist, tgt.z + Math.cos(az) * Math.sin(pol) * dist);
   controls.enabled = false;
-  const d0 = dimLvl, y0 = I.group.position.y;
-  tween(2200, p => { I.group.position.y = y0 + (LIFT - y0) * p; tint(I, Math.min(1, p)); I.halo.material.opacity = Math.min(1, p); setDim(d0 + (1 - d0) * Math.min(1, p)); }, easeBack);
-  await tween(2200, p => { controls.target.lerpVectors(fromT, tgt, p); camera.position.lerpVectors(fromP, toP, p); });
+  await tween(dur, p => { controls.target.lerpVectors(fromT, tgt, p); camera.position.lerpVectors(fromP, toP, p); });
   controls.enabled = true;
+}
+
+/* ---------------- focus a pin: fly in, lift, glow beneath, the pin comes down to a bouncing badge ---------------- */
+let dimLvl = 0;
+const setDim = p => { dimLvl = p; if (landMat) landMat.color.setScalar(1 - .36 * p); if (cityMat) cityMat.color.setScalar(.97 - .33 * p); };
+const placeName = k => ISL[k] ? `Island ${k} · ${ISL[k].name}` : SITE[k] ? SITE[k].title : k;
+const hashOf = k => ISL[k] ? 'island-' + k.toLowerCase() : 'site-' + k.toLowerCase();
+async function focus(k) {
+  if (!D || FOC.k === k || !IS[k]) return;
+  if (FOC.k) unfocus(true);
+  FOC.k = k; FOC.settled = 0;
+  const I = IS[k];
+  $('hint').textContent = `${placeName(k)} — click the circle to open its pages`;
+  I.pin.visible = false;
+  const tgt = new THREE.Vector3(I.c[0], LIFT, -I.c[1]);
+  const d0 = dimLvl, y0 = I.group.position.y;
+  tween(2200, p => { I.group.position.y = y0 + (LIFT - y0) * p; I.halo.material.opacity = Math.min(1, p); setDim(d0 + (1 - d0) * Math.min(1, p)); }, easeBack);
+  await flyTo(tgt, Math.max(720, I.R * 5.5));
   if (FOC.k !== k) return;
   const drop = camera.position.distanceTo(tgt) * 0.5;
   I.badge.position.set(I.c[0], LIFT + 2 + drop, -I.c[1]); I.badge.visible = true;
@@ -456,36 +569,88 @@ async function focus(k) {
 function unfocus(switching) {
   const k = FOC.k; if (!k) return;
   FOC.k = null; FOC.settled = 0;
-  const I = IS[k], y0 = I.group.position.y, h0 = I.halo.material.opacity;
+  const I = IS[k]; if (!I) return;
+  const y0 = I.group.position.y, h0 = I.halo.material.opacity;
   I.badge.visible = false; I.pin.visible = true;
-  tween(1200, p => { I.group.position.y = y0 * (1 - p); I.halo.material.opacity = h0 * (1 - p); tint(I, 1 - p); if (!switching && !FOC.k) setDim(1 - p); });
-  if (!switching) $('hint').textContent = HINT;
+  tween(1200, p => { I.group.position.y = y0 * (1 - p); I.halo.material.opacity = h0 * (1 - p); if (!switching && !FOC.k) setDim(1 - p); });
+  if (!switching) $('hint').textContent = HINT[CUR === 'venice' ? 'venice' : 'other'];
 }
 
-/* picking: badges, pins and landmarks first, then buildings and island grounds */
+/* ---------------- activity log (Venice) ---------------- */
+let ACT = null, actOn = false, actMarks = [];
+function buildActivity() {
+  actMarks = [];
+  ACT.forEach((e, i) => {
+    const g = new THREE.Group(); g.visible = actOn; g.userData = {ev:i};
+    if (e.pts.length > 1) {   // the route walked, as a band along the streets
+      const pos = [], w = 3.2;
+      for (let j = 0; j < e.pts.length - 1; j++) {
+        const [ax, ay] = e.pts[j], [bx, by] = e.pts[j + 1], L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L * w, ny = (bx - ax) / L * w;
+        const q = [[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]].map(([x, y]) => [x, 3, -y]);
+        pos.push(...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]);
+      }
+      const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      const band = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({color:0xE0D59A, side:THREE.DoubleSide, depthTest:false, transparent:true}));
+      band.renderOrder = 58; band.userData = {ev:i}; g.add(band);
+      for (const p of e.pts) {
+        const dot = new THREE.Sprite(new THREE.SpriteMaterial({color:0x221F1F, depthTest:false, sizeAttenuation:false}));
+        dot.scale.set(.006, .006, 1); dot.position.set(p[0], 3, -p[1]); dot.renderOrder = 59; dot.userData = {ev:i}; g.add(dot);
+      }
+    }
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTexture(String(i + 1), '#E0D59A', '#221F1F', '#221F1F'), depthTest:false, sizeAttenuation:false, transparent:true}));
+    m.scale.set(.042, .042, 1); m.position.set(e.pts[0][0], 3, -e.pts[0][1]); m.renderOrder = 60; m.userData = {ev:i}; g.add(m);
+    world.add(g); actMarks.push(g);
+  });
+  $('actList').innerHTML = ACT.map((e, i) => `<li><button data-ev="${i}"><span class="n">${i + 1}</span><span><span class="d">${esc(e.date)}</span><br><span class="t">${esc(e.title)}</span><br><span class="c">${e.photos.length} photo${e.photos.length > 1 ? 's' : ''}</span></span></button></li>`).join('');
+}
+function setActivity(on) {
+  if (on && CUR !== 'venice') return;
+  actOn = on;
+  if (on) { unfocus(); $('card').style.display = 'none'; }
+  grey.visible = on; actMarks.forEach(g => g.visible = on);
+  $('actPanel').classList.toggle('on', on); $('actBtn').setAttribute('aria-expanded', on);
+  $('hint').textContent = on ? 'Activity log · pick a yellow mark or a line in the list' : HINT[CUR === 'venice' ? 'venice' : 'other'];
+}
+$('actBtn').addEventListener('click', () => setActivity(!actOn));
+$('actClose').addEventListener('click', () => { setActivity(false); $('actBtn').focus(); });
+$('actList').addEventListener('click', e => { const b = e.target.closest('button[data-ev]'); if (b) openEvent(+b.dataset.ev); });
+async function openEvent(i) {
+  const e = ACT[i], xs = e.pts.map(p => p[0]), ys = e.pts.map(p => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, ext = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  await flyTo(new THREE.Vector3(cx, 0, -cy), Math.max(520, ext * 2.6), 1600);
+  openPages(`${i + 1}. ${e.title}`, `${e.date} · ${e.note}`, e.photos.map(p => ({src:`${p.src}?v=${VER}`, w:p.w, h:p.h, alt:e.title})));
+}
+
+/* ---------------- picking ---------------- */
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 ray.camera = camera;
+const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 function pick(e, list) {
   const r = canvas.getBoundingClientRect();
   mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(mouse, camera); return ray.intersectObjects(list.filter(o => o.visible))[0];
+  ray.setFromCamera(mouse, camera);
+  return ray.intersectObjects(list.filter(o => o.visible), true).filter(h => shown(h.object))[0];
 }
-const badges = () => ORDER.map(k => IS[k] && IS[k].badge).filter(Boolean);
+const badges = () => Object.values(IS).map(I => I.badge);
 let down = null;
 canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 canvas.addEventListener('pointermove', e => {
   if (!cityMesh) return;
-  const hb = pick(e, badges()), hp = !hb && pick(e, pinSprites), hl = !hb && !hp && pick(e, lmSprites), tip = $('tip');
-  canvas.style.cursor = hb || hp || hl ? 'pointer' : '';
-  if (hb || hp || hl) {
-    tip.textContent = hb ? `Open Island ${hb.object.userData.badge}` : hp ? `Island ${hp.object.userData.island} · ${ISL[hp.object.userData.island].name}` : hl.object.userData.lm.name;
-    tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 10 + 'px';
-  } else tip.style.display = 'none';
+  const tip = $('tip'); let text = '';
+  if (actOn) { const h = pick(e, actMarks); if (h) text = ACT[h.object.userData.ev].title; }
+  else {
+    const hb = pick(e, badges()), hp = !hb && pick(e, pinSprites), hl = !hb && !hp && pick(e, lmSprites);
+    text = hb ? `Open ${placeName(hb.object.userData.badge)}` : hp ? placeName(hp.object.userData.island) : hl ? hl.object.userData.lm.name : '';
+  }
+  canvas.style.cursor = text ? 'pointer' : '';
+  if (text) { tip.textContent = text; tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 10 + 'px'; }
+  else tip.style.display = 'none';
 });
 canvas.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !cityMesh) return;
+  if (actOn) { const h = pick(e, actMarks); if (h) openEvent(h.object.userData.ev); return; }   // islands are locked while the log is open
   const hb = pick(e, badges());
-  if (hb) { location.hash = 'island-' + hb.object.userData.badge.toLowerCase(); return; }
+  if (hb) { location.hash = hashOf(hb.object.userData.badge); return; }
   const hp = pick(e, pinSprites);
   if (hp) { $('card').style.display = 'none'; focus(hp.object.userData.island); return; }
   const hl = pick(e, lmSprites);
@@ -494,49 +659,62 @@ canvas.addEventListener('pointerup', e => {
   if (!hit) { $('card').style.display = 'none'; unfocus(); return; }
   const u = hit.object.userData;
   if (u.island && FOC.k !== u.island) { $('card').style.display = 'none'; focus(u.island); return; }
-  if (u.ground) { location.hash = 'island-' + u.island.toLowerCase(); return; }
+  if (u.ground) { location.hash = hashOf(u.island); return; }
   const v = hit.face.a, offs = u.offs; let lo = 0, hi = offs.length - 1;
   while (lo < hi) { const m = (lo + hi + 1) >> 1; if (offs[m] <= v) lo = m; else hi = m - 1; }
   const b = D.buildings[u.ids[lo]], t = b.t;
   const rows = Object.keys(LAB).filter(k => t[k]).map(k => `<dt>${LAB[k]}</dt><dd>${esc(t[k] === 'yes' ? 'building' : t[k])}</dd>`).join('');
   card(`<h2>${esc(t.name || (t.building && t.building !== 'yes' ? t.building : 'Building'))}</h2>
-    ${b.i ? `<p>On island ${b.i}, ${esc(ISL[b.i].name)}</p>` : ''}
+    ${b.i ? `<p>${esc(placeName(b.i))}</p>` : ''}
     <dl>${rows || '<dt>Data</dt><dd>No further details in OpenStreetMap</dd>'}<dt>Height</dt><dd>about ${Math.round(b.h)} m</dd></dl>
     ${t.wikipedia ? `<p><a href="https://${esc(t.wikipedia.split(':')[0])}.wikipedia.org/wiki/${encodeURIComponent(t.wikipedia.split(':').slice(1).join(':'))}">Wikipedia</a></p>` : ''}`);
 });
 function card(html) { $('cardBody').innerHTML = html; $('card').style.display = 'block'; }
 document.querySelector('#card .x').addEventListener('click', () => $('card').style.display = 'none');
 
-/* ---------------- island transition: the island outline drawing itself ---------------- */
+/* ---------------- transitions: an outline drawing itself ---------------- */
+function outlineOverlay(d, w, h, cap, badge) {
+  const el = $('intro');
+  el.innerHTML = `<svg viewBox="${-30} ${-30} ${w + 60} ${h + 100}"><path class="fillp" d="${d}"/><path d="${d}" pathLength="1000" style="--len:1000"/>
+    <g class="badge">${badge || ''}${cap}</g></svg>`;
+  el.classList.add('on');
+}
 function playIntro(k) {
   return new Promise(done => {
-    const rings = D.islands[k].polys.map(p => p[0]);
+    const polys = ISL[k] ? D.islands[k].polys : D.sites[k].polys;
+    const rings = polys.map(p => p[0]);
     const pts = rings.flat(); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
     const s = 300 / Math.max(maxx - minx, maxy - miny);
     const d = rings.map(r => 'M' + r.map(p => `${((p[0] - minx) * s).toFixed(1)},${((maxy - p[1]) * s).toFixed(1)}`).join('L') + 'Z').join('');
     const w = (maxx - minx) * s, h = (maxy - miny) * s;
-    const el = $('intro');
-    el.innerHTML = `<svg viewBox="${-30} ${-30} ${w + 60} ${h + 90}"><path class="fillp" d="${d}"/><path d="${d}" pathLength="1000" style="--len:1000"/>
-      <g class="badge"><circle cx="${w / 2}" cy="${h / 2}" r="18" fill="#221F1F"/><text class="num" x="${w / 2}" y="${h / 2 + 5}" text-anchor="middle">${k}</text>
-      <text class="cap" x="${w / 2}" y="${h + 40}" text-anchor="middle">Island ${k} · ${esc(ISL[k].name)}</text></g></svg>`;
-    el.classList.add('on');
-    setTimeout(() => { el.classList.remove('on'); done(); }, RM ? 150 : 1900);
+    outlineOverlay(d, w, h, `<text class="cap" x="${w / 2}" y="${h + 40}" text-anchor="middle">${esc(placeName(k))}</text>`,
+      `<circle cx="${w / 2}" cy="${h / 2}" r="18" fill="#221F1F"/><text class="num" x="${w / 2}" y="${h / 2 + 5}" text-anchor="middle">${k}</text>`);
+    setTimeout(() => { $('intro').classList.remove('on'); done(); }, RM ? 150 : 1900);
   });
+}
+function cityTransition(c) {   // returns when the minimum time has passed; the caller hides it
+  const d = (SIL[c] || []).map(r => 'M' + r.map(p => `${(p[0] * 300 + 150).toFixed(1)},${(150 - p[1] * 300).toFixed(1)}`).join('L') + 'Z').join('');
+  outlineOverlay(d, 300, 300,
+    `<text class="big" x="150" y="355" text-anchor="middle">${esc(CITY[c].name)}</text><text class="cap" x="150" y="382" text-anchor="middle">${esc(CITY[c].date)}</text>`);
+  return sleep(RM ? 150 : 1900);
 }
 
 /* ---------------- book viewer: one page at a time, drag to pan, wheel / pinch / buttons to zoom ---------------- */
 const view = $('view'), sheet = $('sheet');
 let pages = [], pi = 0, z = 1, tx = 0, ty = 0, base = 1;
+const col = c => !c ? '' : `<div>${c.h ? `<h3>${esc(c.h)}</h3>` : ''}${(c.p || []).map(t => `<p>${esc(t)}</p>`).join('')}${c.film ? `<a class="film" href="${esc(c.film)}" target="_blank" rel="noopener">Watch the film</a>` : ''}${c.fig ? `<figure><img src="${esc(c.fig)}?v=${VER}" alt=""><figcaption>${esc(c.cap || '')}</figcaption></figure>` : ''}</div>`;
+const introPage = (l, r) => ({intro:true, w:1200, h:846, html:`<div class="intro">${col(l)}${col(r)}</div>`});
 function pageList(k) {
-  const s = ISL[k];
-  return [{intro:true, w:1200, h:846, html:`<div class="intro">
-      <div><h3>The island</h3><p>${esc(s.text)}</p><a class="film" href="${esc(s.film)}" target="_blank" rel="noopener">Watch the film</a></div>
-      <div><h3>Reading Tafuri</h3><p>${esc(s.tafuri)}</p><figure><img src="img/tafuri-${k}.jpg?v=${VER}" alt=""><figcaption>${esc(s.fig)} Manfredo Tafuri, Venice and the Renaissance (MIT Press, 1989).</figcaption></figure></div></div>`}]
-    .concat([1, 2, 3, 4].map(n => ({src:`img/${k}-${n}.jpg?v=${VER}`, w:1800, h:1269})));
+  if (ISL[k]) {
+    const s = ISL[k];
+    return [introPage({h:'The island', p:[s.text], film:s.film}, {h:'Reading Tafuri', p:[s.tafuri], fig:`img/tafuri-${k}.jpg`, cap:`${s.fig} Manfredo Tafuri, Venice and the Renaissance (MIT Press, 1989).`})]
+      .concat([1, 2, 3, 4].map(n => ({src:`img/${k}-${n}.jpg?v=${VER}`, w:1800, h:1269})));
+  }
+  return SITE[k].pages.map(p => typeof p === 'string' ? {src:`${p}?v=${VER}`, w:1800, h:1269} : introPage(p.left, p.right));
 }
 function apply() { sheet.style.transform = `translate(${tx}px,${ty}px) scale(${base * z})`; }
-function fit() {   // fill the viewer, centred
+function fit() {
   const p = pages[pi], vw = view.clientWidth, vh = view.clientHeight;
   base = Math.min(vw / p.w, vh / p.h); z = 1;
   tx = (vw - p.w * base) / 2; ty = (vh - p.h * base) / 2; apply();
@@ -544,12 +722,12 @@ function fit() {   // fill the viewer, centred
 function show(i) {
   pi = Math.max(0, Math.min(pages.length - 1, i)); const p = pages[pi];
   sheet.style.width = p.w + 'px'; sheet.style.height = p.h + 'px';
-  sheet.innerHTML = p.intro ? p.html : `<img src="${p.src}" alt="${esc($('bTitle').textContent)}, page ${pi}">`;
+  sheet.innerHTML = p.intro ? p.html : `<img src="${p.src}" alt="${esc(p.alt || $('bTitle').textContent)}, ${pi + 1}">`;
   if (!p.intro) { const im = sheet.querySelector('img'); im.onload = () => { p.w = im.naturalWidth; p.h = im.naturalHeight; sheet.style.width = p.w + 'px'; sheet.style.height = p.h + 'px'; fit(); }; }
   fit();
   $('pno').textContent = `${pi + 1} / ${pages.length}`; $('prev').disabled = pi === 0; $('next').disabled = pi === pages.length - 1;
 }
-function zoomAt(f, cx, cy) {   // zoom about a point in viewer coordinates
+function zoomAt(f, cx, cy) {
   const nz = Math.max(1, Math.min(6, z * f)); const k = nz / z;
   tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; z = nz;
   if (z === 1) return fit(); apply();
@@ -581,23 +759,79 @@ $('next').addEventListener('click', () => show(pi + 1));
 addEventListener('resize', () => { if ($('book').classList.contains('on')) fit(); });
 
 const book = $('book');
+let bookFrom = null;
+function openPages(title, sub, list) {
+  bookFrom = document.activeElement;
+  $('bTitle').textContent = title; $('bSub').textContent = sub;
+  pages = list; book.classList.add('on'); show(0); $('bookClose').focus();
+}
 async function open(k) {
-  if (!D) return;
+  if (!D || !IS[k]) return;
   if (FOC.k !== k) focus(k);
   await playIntro(k);
-  $('bTitle').textContent = `Island ${k}_${ISL[k].name}`; $('bSub').textContent = ISL[k].members;
-  pages = pageList(k); book.classList.add('on'); show(0); $('bookClose').focus();
+  if (ISL[k]) openPages(`Island ${k}_${ISL[k].name}`, ISL[k].members, pageList(k));
+  else openPages(SITE[k].title, SITE[k].sub, pageList(k));
 }
-function close() { book.classList.remove('on'); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+function close() {
+  book.classList.remove('on');
+  if (/^#(island|site)-/.test(location.hash)) history.replaceState(null, '', '#' + CUR);
+  if (bookFrom && bookFrom.focus) bookFrom.focus();
+}
 $('bookClose').addEventListener('click', close);
 book.addEventListener('click', e => { if (e.target === book) close(); });
 addEventListener('keydown', e => {
-  if (!book.classList.contains('on')) { if (e.key === 'Escape') unfocus(); return; }
+  if (!book.classList.contains('on')) { if (e.key === 'Escape') { if (actOn) setActivity(false); else unfocus(); } return; }
   if (e.key === 'ArrowRight') show(pi + 1); else if (e.key === 'ArrowLeft') show(pi - 1); else if (e.key === 'Escape') close();
   else if (e.key === '+' || e.key === '=') $('zin').click(); else if (e.key === '-') $('zout').click();
 });
-function route() { const m = location.hash.match(/^#island-(i|iii|v|vii|xi)$/); if (m) open(m[1].toUpperCase()); else book.classList.remove('on'); }
+
+/* ---------------- cities ---------------- */
+function cityUI(c) {
+  const C = CITY[c];
+  $('tH').textContent = C.title; $('tSub').textContent = C.sub; $('tP').textContent = C.blurb;
+  document.title = c === 'venice' ? 'Archipelago City' : `${C.name} · Archipelago City`;
+  $('hint').textContent = HINT[c === 'venice' ? 'venice' : 'other'];
+  $('actBtn').style.display = c === 'venice' ? 'grid' : 'none';
+  drawIndex();
+}
+async function load(c) {   // fetch and build a city (no animation)
+  const data = await getJSON(CITY[c].file);
+  if (c === 'venice' && !ACT) ACT = await getJSON('activity.json').catch(() => []);
+  clearWorld(); D = data; CUR = c;
+  await build();
+  if (c === 'venice' && ACT) buildActivity();
+  cityUI(c);
+}
+let switching = null;
+function go(c) {
+  if (c === CUR) return Promise.resolve();
+  if (switching) return switching;
+  switching = (async () => {
+    setActivity(false); unfocus(); book.classList.remove('on'); $('card').style.display = 'none';
+    const t = cityTransition(c);
+    try { await load(c); await t; descend(); }
+    catch (err) { console.error(err); }
+    $('intro').classList.remove('on');
+    switching = null;
+  })();
+  return switching;
+}
+async function route() {
+  const h = location.hash.slice(1);
+  let m;
+  if (ROUTE.includes(h)) { await go(h); book.classList.remove('on'); return; }
+  if ((m = h.match(/^island-(i|iii|v|vii|xi)$/))) { await go('venice'); open(m[1].toUpperCase()); return; }
+  if ((m = h.match(/^site-(pm|cv|bp)$/))) { const k = m[1].toUpperCase(); await go(k === 'PM' ? 'milan' : k === 'CV' ? 'verona' : 'vicenza'); open(k); return; }
+  if (h === 'activity') { await go('venice'); setActivity(true); return; }
+  book.classList.remove('on');
+}
 addEventListener('hashchange', route);
+
+/* ---------------- start ---------------- */
+const h0 = location.hash.slice(1);
+const first = ROUTE.includes(h0) ? h0 : /^site-pm/.test(h0) ? 'milan' : /^site-cv/.test(h0) ? 'verona' : /^site-bp/.test(h0) ? 'vicenza' : 'venice';
+const ready = getJSON('cities.json').then(s => { SIL = s; }).catch(() => {}).then(() => load(first));
+runLoader(ready, first).then(ok => { if (ok) route(); });
 }
 </script>
 </body>

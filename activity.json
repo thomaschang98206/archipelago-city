@@ -1,0 +1,360 @@
+[
+{
+"id": "querini",
+"date": "22 Oct",
+"title": "Fondazione Querini Stampalia",
+"note": "Our first afternoon in Venice: meeting Brian McGrath at Scarpa’s ground floor, the water hall and the bridge over the canal.",
+"pts": [
+[
+429.6,
+-165.9
+],
+[
+421.8,
+-154.8
+]
+],
+"photos": [
+{
+"src": "img/act/img_3427.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/querini-water_hall.jpg",
+"w": 1477,
+"h": 1108
+},
+{
+"src": "img/act/img_3429.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/querini-bridge.jpg",
+"w": 1108,
+"h": 1477
+},
+{
+"src": "img/act/img_3431.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/querini-stairwell.jpg",
+"w": 1108,
+"h": 1477
+}
+]
+},
+{
+"id": "studio1",
+"date": "22 Oct",
+"title": "First evening in the studio",
+"note": "Ca’ del ramo d’Oro, the house that served as our studio, where we sorted the day and planned the filming.",
+"pts": [
+[
+585.8,
+-55.3
+]
+],
+"photos": [
+{
+"src": "img/act/img_3433.jpg",
+"w": 1080,
+"h": 1920
+},
+{
+"src": "img/act/img_3434.jpg",
+"w": 1080,
+"h": 1920
+},
+{
+"src": "img/act/img_3435.jpg",
+"w": 1080,
+"h": 1920
+}
+]
+},
+{
+"id": "field1",
+"date": "23 Oct",
+"title": "Fieldwork: S. Canciano to S. Maria Nova",
+"note": "A day on Island VII, walking and filming from Campo S. Canciano past the Miracoli to Campo S. Maria Nova.",
+"pts": [
+[
+210.9,
+254.3
+],
+[
+203.1,
+254.3
+],
+[
+210.9,
+254.3
+],
+[
+210.9,
+243.3
+],
+[
+226.5,
+276.4
+],
+[
+281.2,
+210.1
+],
+[
+273.4,
+154.8
+],
+[
+296.8,
+199.0
+],
+[
+312.4,
+210.1
+]
+],
+"photos": [
+{
+"src": "img/act/img_3460.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3461.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3467.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3468.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3474.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3475.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3477.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3478.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3480.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3482.jpg",
+"w": 1920,
+"h": 1080
+}
+]
+},
+{
+"id": "field2",
+"date": "24 Oct",
+"title": "Filming at the Ponte dei Miracoli",
+"note": "Back on the island for the cinemetric shots: a fixed camera on the bridge parapet, workers and tourists passing.",
+"pts": [
+[
+281.2,
+154.8
+],
+[
+265.6,
+154.8
+],
+[
+273.4,
+143.7
+],
+[
+273.4,
+154.8
+],
+[
+320.3,
+210.1
+],
+[
+312.4,
+199.0
+]
+],
+"photos": [
+{
+"src": "img/act/img_3509.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3510.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3511.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3513.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3514.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3516.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3517.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3520.jpg",
+"w": 1920,
+"h": 1080
+}
+]
+},
+{
+"id": "walk",
+"date": "26 Oct",
+"title": "Morning walk to the review",
+"note": "From Campo S. Maria Formosa along the rio to the studio.",
+"pts": [
+[
+421.8,
+-88.5
+],
+[
+546.8,
+-22.1
+],
+[
+601.5,
+-44.2
+]
+],
+"photos": [
+{
+"src": "img/act/img_3540.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3541.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3542.jpg",
+"w": 1920,
+"h": 1080
+}
+]
+},
+{
+"id": "review",
+"date": "26 Oct",
+"title": "Final review, Ca’ del ramo d’Oro",
+"note": "The five groups presented their islands to Brian McGrath and guests in the studio.",
+"pts": [
+[
+585.8,
+-48.7
+]
+],
+"photos": [
+{
+"src": "img/act/img_3543.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3544.jpg",
+"w": 1080,
+"h": 1920
+},
+{
+"src": "img/act/img_3546.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3547.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/kscn9070.jpg",
+"w": 1280,
+"h": 720
+},
+{
+"src": "img/act/img_3549.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/rxpx1247.jpg",
+"w": 1080,
+"h": 1920
+},
+{
+"src": "img/act/miqr0529.jpg",
+"w": 1280,
+"h": 720
+},
+{
+"src": "img/act/img_3551.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/ncxm3691.jpg",
+"w": 720,
+"h": 1280
+},
+{
+"src": "img/act/img_3557.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/img_3558.jpg",
+"w": 1920,
+"h": 1080
+}
+]
+}
+]
