@@ -3,7 +3,7 @@
 "id": "querini",
 "date": "22 Oct",
 "title": "Fondazione Querini Stampalia",
-"note": "Our first afternoon in Venice: meeting Brian McGrath at Scarpa’s ground floor, the water hall and the bridge over the canal.",
+"note": "Our first afternoon in Venice: meeting Brian McGrath at Scarpa’s ground floor and garden, the water hall and the bridge over the canal.",
 "pts": [
 [
 429.6,
@@ -24,6 +24,21 @@
 "src": "img/act/querini-water_hall.jpg",
 "w": 1477,
 "h": 1108
+},
+{
+"src": "img/act/r06.jpg",
+"w": 1080,
+"h": 608
+},
+{
+"src": "img/act/r08.jpg",
+"w": 1080,
+"h": 608
+},
+{
+"src": "img/act/r13b.jpg",
+"w": 1080,
+"h": 608
 },
 {
 "src": "img/act/img_3429.jpg",
@@ -173,6 +188,102 @@
 ]
 },
 {
+"date": "23–24 Oct",
+"title": "Cinemetrics on Island VII",
+"note": "Following, panning and fixed shots through the lanes and campi between S. Canciano and S. Maria Nova.",
+"pts": [
+[
+312.4,
+210.1
+],
+[
+296.8,
+199.0
+],
+[
+273.4,
+154.8
+],
+[
+281.2,
+210.1
+],
+[
+226.5,
+276.4
+],
+[
+210.9,
+243.3
+],
+[
+210.9,
+254.3
+],
+[
+203.1,
+254.3
+],
+[
+210.9,
+254.3
+]
+],
+"photos": [
+{
+"src": "img/act/vii_30.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_42.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_78.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_102.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_150.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_162.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_174.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_282.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_294.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/vii_342.jpg",
+"w": 1920,
+"h": 1080
+}
+],
+"id": "vii"
+},
+{
 "id": "field2",
 "date": "24 Oct",
 "title": "Filming at the Ponte dei Miracoli",
@@ -245,6 +356,235 @@
 "h": 1080
 }
 ]
+},
+{
+"date": "23–25 Oct",
+"title": "Island I: along the Mercerie",
+"note": "Group I filmed the crowd from Campo S. Bartolomeo along the Mercerie to Campo S. Salvador.",
+"pts": [
+[
+107.0,
+5.5
+],
+[
+132.8,
+-55.3
+],
+[
+157.8,
+-97.3
+]
+],
+"photos": [
+{
+"src": "img/act/isl1_116.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl1_148.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl1_164.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl1_28.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl1_212.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl1_268.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl1_300.jpg",
+"w": 1920,
+"h": 1080
+}
+],
+"id": "isl1"
+},
+{
+"date": "23–25 Oct",
+"title": "Island III: to the Teatro Malibran",
+"note": "Group III went from the Grand Canal through the lanes and the courts behind S. Giovanni Crisostomo to the theatre and its canal.",
+"pts": [
+[
+171.1,
+128.3
+],
+[
+195.3,
+165.9
+],
+[
+226.5,
+182.4
+]
+],
+"photos": [
+{
+"src": "img/act/isl3_4.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl3_52.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl3_172.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl3_180.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl3_204.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl3_228.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl3_244.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl3_268.jpg",
+"w": 1920,
+"h": 1080
+}
+],
+"id": "isl3"
+},
+{
+"date": "23–25 Oct",
+"title": "Island V: Strada Nova and SS. Apostoli",
+"note": "Group V filmed the tourist axis, Campo SS. Apostoli, the residents’ lanes to the north and the canal that serves both.",
+"pts": [
+[
+-101.5,
+298.5
+],
+[
+83.6,
+346.1
+],
+[
+117.2,
+442.3
+],
+[
+164.0,
+508.6
+]
+],
+"photos": [
+{
+"src": "img/act/r10a.jpg",
+"w": 1080,
+"h": 608
+},
+{
+"src": "img/act/isl5_4.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_36.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_84.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_140.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_196.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_348.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_412.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_428.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_468.jpg",
+"w": 1920,
+"h": 1080
+},
+{
+"src": "img/act/isl5_516.jpg",
+"w": 1920,
+"h": 1080
+}
+],
+"id": "isl5"
+},
+{
+"date": "23–25 Oct",
+"title": "Desk crits in the studio",
+"note": "Working sessions around the studio table: Design for 2126 Venice.",
+"pts": [
+[
+585.8,
+-55.3
+]
+],
+"photos": [
+{
+"src": "img/act/r22.jpg",
+"w": 1080,
+"h": 1920
+},
+{
+"src": "img/act/r23.jpg",
+"w": 1080,
+"h": 1920
+},
+{
+"src": "img/act/r25.jpg",
+"w": 1080,
+"h": 1920
+}
+],
+"id": "crits"
 },
 {
 "id": "walk",
@@ -354,6 +694,16 @@
 "src": "img/act/img_3558.jpg",
 "w": 1920,
 "h": 1080
+},
+{
+"src": "img/act/r35b.jpg",
+"w": 1080,
+"h": 608
+},
+{
+"src": "img/act/r35c.jpg",
+"w": 1080,
+"h": 607
 }
 ]
 }

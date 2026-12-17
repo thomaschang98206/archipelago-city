@@ -202,7 +202,7 @@ const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const VER = '2026-12-17f';   // bump on every update so phones fetch fresh data and pages
+const VER = '2026-12-17g';   // bump on every update so phones fetch fresh data and pages
 $('ver').textContent = 'v' + VER;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frame = () => new Promise(r => requestAnimationFrame(r));
@@ -591,7 +591,7 @@ function unfocus(switching) {
 /* ---------------- activity log (Venice) ---------------- */
 let ACT = null, actOn = false, actMarks = [];
 function buildActivity() {
-  actMarks = [];
+  actMarks = []; const placed = [];
   ACT.forEach((e, i) => {
     const g = new THREE.Group(); g.visible = actOn; g.userData = {ev:i};
     if (e.pts.length > 1) {   // the route walked, as a band along the streets
@@ -609,8 +609,11 @@ function buildActivity() {
         dot.scale.set(.006, .006, 1); dot.position.set(p[0], 3, -p[1]); dot.renderOrder = 59; dot.userData = {ev:i}; g.add(dot);
       }
     }
+    let [mx, my] = e.pts[0];   // marks that share a place (the studio) step aside so each stays clickable
+    while (placed.some(p => Math.hypot(p[0] - mx, p[1] - my) < 22)) mx += 26;
+    placed.push([mx, my]);
     const m = new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTexture(String(i + 1), '#E0D59A', '#221F1F', '#221F1F'), depthTest:false, sizeAttenuation:false, transparent:true}));
-    m.scale.set(.042, .042, 1); m.position.set(e.pts[0][0], 3, -e.pts[0][1]); m.renderOrder = 60; m.userData = {ev:i}; g.add(m);
+    m.scale.set(.042, .042, 1); m.position.set(mx, 3, -my); m.renderOrder = 60; m.userData = {ev:i}; g.add(m);
     world.add(g); actMarks.push(g);
   });
   $('actList').innerHTML = ACT.map((e, i) => `<li><button data-ev="${i}"><span class="n">${i + 1}</span><span><span class="d">${esc(e.date)}</span><br><span class="t">${esc(e.title)}</span><br><span class="c">${e.photos.length} photo${e.photos.length > 1 ? 's' : ''}</span></span></button></li>`).join('');
