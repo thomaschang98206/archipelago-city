@@ -176,11 +176,11 @@ const SITE = {
   CV: {title:'Castelvecchio', sub:'Verona · 21 October', pages:[{
         left:{h:'Castelvecchio', p:['Castelvecchio was built in the fourteenth century by the Scaligeri on the bank of the Adige. From the late 1950s Carlo Scarpa converted it into the civic museum. He removed part of a later wing to expose the walls and moat again, and placed the equestrian statue of Cangrande at the junction of old and new structure, under a copper roof.', 'Walking through the museum, we looked mostly at how new steel and stone meet the old walls, and where Scarpa leaves a gap between them.']},
         right:{fig:'img/verona-photo.jpg', cap:'Castelvecchio, Verona. Photo: Allen (@up_artch1128).'}},
-        'img/verona-2.jpg', 'img/verona-3.jpg', 'img/verona-1.jpg', 'img/mainland-1.jpg']},
+        'img/verona-2.jpg', 'img/verona-3.jpg', 'img/verona-1.jpg']},
   BP: {title:'Basilica Palladiana', sub:'Vicenza · 22 October', pages:[{
         left:{h:'Basilica Palladiana', p:['The Palazzo della Ragione was a fifteenth-century Gothic town hall. In 1549 Palladio won the commission to add two storeys of stone loggias around it, using a repeated serliana to absorb the irregular bays of the old building. The work was finished in 1614, long after his death.', 'The old hall was kept and given a new outer façade, a direct example of a Renaissance building wrapping an existing one rather than replacing it.']},
         right:{fig:'img/act/vicenza-basilica.jpg', cap:'Under the loggia, the morning of 22 October.'}},
-        'img/vicenza-1.jpg', 'img/mainland-1.jpg']}
+        'img/vicenza-1.jpg']}
 };
 const CITY = {
   milan:  {name:'Milan', date:'21 October', sub:'NCKU ARCH in Venice 2026 · 1 / 4', title:'Milan', file:'milan.json',
@@ -198,7 +198,7 @@ const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const VER = '2026-12-17b';   // bump on every update so phones fetch fresh data and pages
+const VER = '2026-12-17c';   // bump on every update so phones fetch fresh data and pages
 $('ver').textContent = 'v' + VER;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frame = () => new Promise(r => requestAnimationFrame(r));
