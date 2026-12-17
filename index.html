@@ -40,6 +40,9 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font:16p
 #actPanel.on{transform:none;visibility:visible}
 #actPanel h2{margin:0;padding:18px 60px 4px 20px;font-size:20px;font-weight:500}
 #actPanel .lead{margin:0;padding:0 20px 12px;font-size:13px;font-weight:300;border-bottom:2px solid var(--khaki)}
+#actPanel .reel{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #e6e7e8}
+#actPanel .reel .film{min-height:44px;padding:0 16px;font-size:14px}
+#actPanel .reel span{font-size:12px;font-weight:300;color:var(--grey)}
 #actList{list-style:none;margin:0;padding:6px 0;overflow-y:auto;flex:1}
 #actList button{display:grid;grid-template-columns:34px 1fr;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 20px;cursor:pointer;font:inherit;color:var(--ink)}
 #actList button:hover,#actList button:focus-visible{background:#f4f4f2}
@@ -116,6 +119,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--khaki);outline-offs
   <button class="x" id="actClose" aria-label="Close the activity log">×</button>
   <h2>Activity log</h2>
   <p class="lead">Where we were, day by day. Pick a line or a yellow mark on the map.</p>
+  <div class="reel"><a class="film" href="https://drive.google.com/file/d/1xJmxWHww77tkabnDz8wd84H0B4SHJx4U/view" target="_blank" rel="noopener">Watch the film</a><span>Our reel of the week in Venice</span></div>
   <ol id="actList"></ol>
 </aside>
 <div id="hint"></div>
@@ -198,7 +202,7 @@ const LAB = {building:'Type', historic:'Historic', start_date:'Built', amenity:'
   religion:'Religion', architect:'Architect', 'building:levels':'Levels', heritage:'Heritage', 'addr:street':'Street', 'addr:housenumber':'No.'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const VER = '2026-12-17e';   // bump on every update so phones fetch fresh data and pages
+const VER = '2026-12-17f';   // bump on every update so phones fetch fresh data and pages
 $('ver').textContent = 'v' + VER;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frame = () => new Promise(r => requestAnimationFrame(r));
